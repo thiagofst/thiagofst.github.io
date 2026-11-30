@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Moscow</title>
+<title>Moscow Walk · Red Square</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1584,45 +1584,30 @@ LMD('Kazan Cathedral',2099,2291,-45,16,16,{
     g.pyr([[-8,4.1],[-1,4.1],[-1,11.1],[-8,11.1]],20,[-4.5,7.6,33],{rm:RM.COPPER,sty:1});
   }});
 
-// ---------- Bolshoi Theatre: opened 1825 to Joseph Bove's design, rebuilt after the fire of 1853 (the quadriga of Apollo by Peter Klodt was added then), restored 2005-11 with the facade painted a sandy gold (en.wikipedia; bolshoi.ru).
-// Eight-column portico under a pediment on the main front, which faces Theatre Square (bolshoi.ru: "a massive eight columned portico surmounted by a pediment"). No heights are published in the sources used: the plan is the map's footprint
-// (79 x 45 m) and the 35 m of the map is taken for the stage house; the body, the columns and the pediment are proportioned from photographs. The portico is the south (+u) end.
-LMD('Bolshoi Theatre',2173,3324.4,-107.2,40,23,{
-  dress:(bd,loc)=>{if(bd.k!==12&&Math.hypot(loc[0],loc[1])<14)bd.hide=1;},
-  build(g){
-    const B={wm:WM.TRAV,rm:RM.LEAD},W={wm:WM.LIME,rm:RM.WHITE},Z={wm:WM.SAND,rm:RM.BLACK};
-    g.box(-39.7,-20,-19,19,-3,31.5,Object.assign({sty:3},B));                    // the stage house
-    g.gable(-39.7,-20,-19,19,31.5,34.5,{rm:RM.LEAD,wm:WM.TRAV,ridge:'u'});
-    g.box(-20,31.7,-22.5,22.5,-3,17.5,Object.assign({sty:3},B));                 // the auditorium block
-    g.box(-20.4,32.1,-22.9,22.9,16.6,17.5,Object.assign({sty:0},W));             // the cornice
-    g.gable(-20,31.7,-22.5,22.5,17.5,21.5,{rm:RM.LEAD,wm:WM.TRAV,ridge:'u'});    // the roof, with the form of the pediment repeated
-    g.box(31.7,39.7,-20,20,-3,2.5,Object.assign({sty:0},W));                     // the portico platform
-    g.box(39.7,42.4,-15,15,-3,0.9,Object.assign({sty:0},W));                     // the steps
-    g.box(39.7,41.2,-12,12,0.9,1.7,Object.assign({sty:0},W));
-    for(let i=0;i<8;i++)g.lathe(37.8,-15.4+i*4.4,[[1.05,2.5],[0.9,12.5]],12,{kind:9,wm:WM.LIME,sty:0,cap:true,rm:RM.WHITE});
-    g.box(31.7,39.7,-18.8,18.8,12.5,16,Object.assign({sty:0},W));                // the entablature
-    g.gable(31.7,39.7,-18.8,18.8,16,21.5,{rm:RM.LEAD,wm:WM.LIME,ridge:'u'});     // the pediment
-    g.box(33.6,37.8,-1.3,1.3,21.5,23.2,Object.assign({sty:0},Z));                // Apollo's chariot
-    g.lathe(35.4,0,[[0.55,23.2],[0.4,26.2]],6,Object.assign({kind:9,sty:0,cap:true},Z));
-    for(let i=0;i<4;i++)g.box(37.8,40.4,-2.2+i*1.47-0.55,-2.2+i*1.47+0.55,21.5,23.7,Object.assign({sty:0},Z));   // the four horses
-  }});
-
 lmInit();
 // ---------- named places for the place banner, the map labels and the discoveries. Coordinates are real latitude and longitude (OpenStreetMap place and POI positions); r is in px (1 px = 0.5 m).
 // Where a place is long (a bridge, a park, a beach) it is a strip: two end points and a half width.
 const place=(name,lat,lon,r,lat2,lon2)=>{const p=LL2W(lat,lon),q=lat2===undefined?null:LL2W(lat2,lon2);return q?{name,x:p.x,y:p.y,x2:q.x,y2:q.y,r}:{name,x:p.x,y:p.y,r};};
 const lDist=(l,x,y)=>{if(l.x2===undefined)return Math.hypot(x-l.x,y-l.y);
   const dx=l.x2-l.x,dy=l.y2-l.y,t=Math.max(0,Math.min(1,((x-l.x)*dx+(y-l.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-l.x-dx*t,y-l.y-dy*t);};
+// positions come from the map's own footprints for the buildings (the Wikipedia point coordinates of several of them are off by tens of metres, so they are not used), r in px
+const placeXY=(name,x,y,r,x2,y2)=>x2===undefined?{name,x,y,r}:{name,x,y,x2,y2,r};
 const LAND=[
   place('Red Square',55.75417,37.62000,170),
-  place('Alexander Garden',55.75514,37.61653,45,55.75253,37.61276),
-  place('Grand Kremlin Palace',55.7502,37.61621,130),
-  place('Tsar Bell',55.75077,37.61844,40),
-  place('Tsar Cannon',55.75147,37.61792,40),
-  place('Kitay-gorod',55.75595,37.62516,160),
-  place('Zaryadye Park',55.75122,37.62894,200),
+  placeXY('Cathedral Square',2310,1190,95),
+  placeXY('Spasskaya Tower',1829.8,1631.4,40),
+  placeXY('Saint Basil’s Cathedral',1616,1626,62),
+  placeXY('Lenin’s Mausoleum',2014.6,1898.5,40),
+  placeXY('GUM',1640,1961,70,2000,2278),
+  placeXY('State Historical Museum',2300,2216,80),
+  placeXY('Kazan Cathedral',2099,2291,42),
+  placeXY('Ivan the Great Bell Tower',2233,1262,40),
+  placeXY('Assumption Cathedral',2369.5,1280,38),
+  placeXY('Archangel Cathedral',2282.5,1117.5,34),
+  placeXY('Annunciation Cathedral',2389,1081,32),
+  placeXY('Kremlin Wall',1830,1631,36,2435,2215),
 ].filter(Boolean);
-const LABS=['Red Square','Alexander Garden','Grand Kremlin Palace','Kitay-gorod','Zaryadye Park'].map(n=>LAND.find(l=>l.name===n)).filter(Boolean);
+const LABS=['Red Square','Cathedral Square','Saint Basil’s Cathedral','GUM','State Historical Museum'].map(n=>LAND.find(l=>l.name===n)).filter(Boolean);
 // ---------- props, colliders, spatial grids, walkers, traffic and boats
 // Note: +y points north and +x points west in this frame, so screen angle PI shows north up
 const props=[], cols=[], tgrid=new Map(), GC=14;
@@ -1754,12 +1739,10 @@ const spawn=(()=>{let best=null;
   for(let r=0;r<=240&&!best;r+=6)for(let a=0;a<24&&!best;a++){const x=SPAWN0.x+Math.cos(a*0.2618)*r,y=SPAWN0.y+Math.sin(a*0.2618)*r;
     if(walkable(x,y)&&walkable(x+8,y)&&walkable(x-8,y)&&walkable(x,y+8)&&walkable(x,y-8))best={x,y};}
   return best||{x:SPAWN0.x,y:SPAWN0.y};})();
-// the helicopter stands on the nearest flat paving (or the cobbles of the square) to Lenin's Mausoleum (the landmark's own position below)
-const BASIL={x:2014.6,y:1898.5};
 heliSpot=(()=>{let best=null,bd=1e9;
-  for(let a=-420;a<=420;a+=12)for(let l=-420;l<=420;l+=12){const x=BASIL.x+a,y=BASIL.y+l;
-    let ok=true;for(let k=0;k<12&&ok;k++){const t=T_(x+Math.cos(k*0.5236)*22,y+Math.sin(k*0.5236)*22);if(t!==0&&t!==1&&t!==6)ok=false;}
-    if(!ok||(T_(x,y)>=2&&T_(x,y)!==6))continue;const d=Math.hypot(x-BASIL.x,y-BASIL.y);if(d>64&&d<bd){bd=d;best={x,y};}}
+  for(let a=-420;a<=420;a+=12)for(let l=-420;l<=420;l+=12){const x=spawn.x+a,y=spawn.y+l;
+    let ok=true;for(let k=0;k<12&&ok;k++){const t=T_(x+Math.cos(k*0.5236)*22,y+Math.sin(k*0.5236)*22);if(t!==0&&t!==1)ok=false;}
+    if(!ok||T_(x,y)>=2)continue;const d=Math.hypot(x-spawn.x,y-spawn.y);if(d>60&&d<bd){bd=d;best={x,y};}}
   return best||{x:spawn.x+60,y:spawn.y};})();
 add(ST.pad,heliSpot.x,heliSpot.y,0,null);FOOT.push({x:heliSpot.x,y:heliSpot.y,r:24});
 const parked=[];
@@ -2621,28 +2604,18 @@ const DISC=(()=>{
     const len=Math.hypot(l.x2-l.x,l.y2-l.y),n=Math.max(2,Math.ceil(len/(r*1.4))),alt=[];
     for(let i=0;i<=n;i++)alt.push([l.x+(l.x2-l.x)*i/n,l.y+(l.y2-l.y)*i/n,r]);
     at(id,name,l.x,l.y,r,txt,alt);};
-  // a long facade is found from anywhere along it: points every hl/n metres from -hl to +hl along the facade direction
-  const S=(ox,oy,th,hl,r,n)=>{const t=th*Math.PI/180,c=Math.cos(t),s=Math.sin(t),a=[];for(let i=-n;i<=n;i++)a.push([ox+i*hl/n*2*c,oy+i*hl/n*2*s,r]);return a;};
-  // figures: en.wikipedia for each landmark (Bolshoi also bolshoi.ru); the centres are the landmarks' own positions in the world
-  lm('rs','Red Square',null,150,"330 m long and 70 m wide; the name once meant 'beautiful'.");
-  at('basil',"Saint Basil's Cathedral",1616,1626,95,"Built 1555-61 for Ivan the Terrible; 47.5 m tall, with nine chapels.");
-  at('spas','Spasskaya Tower',1829.8,1631.4,70,"Built in 1491 by Pietro Antonio Solari; 71 m tall.");
-  at('maus',"Lenin's Mausoleum",2014.6,1898.5,60,"The granite building was completed in 1930 to Alexey Shchusev's design.");
-  at('gum','GUM',1819.9,2119.9,70,"Built 1890-93 to Alexander Pomerantsev's design; the facade is 242 m long.",S(1819.9,2119.9,41.3,110,70,4));
-  at('hist','State Historical Museum',2300,2216,110,"Built 1875-81 by Vladimir Sherwood in the neo-Russian style; the first halls opened in 1883.");
-  at('kazan','Kazan Cathedral',2099,2291,55,"Consecrated in 1625, demolished in 1936, rebuilt in 1990-93.");
-  at('ivan','Ivan the Great Bell Tower',2239,1276,65,"81 m tall, built 1505-08, with 22 bells.");
-  at('assum','Assumption Cathedral',2369.5,1280,65,"Rebuilt 1475-79 by Aristotele Fioravanti; Russian monarchs were crowned here.");
-  at('arch','Archangel Cathedral',2282.5,1117.5,60,"Built 1505-08 by Aloisio the New; the tsars up to Peter the Great are buried here.");
-  at('annun','Annunciation Cathedral',2389,1080.9,60,"Built 1484-89 by architects from Pskov, as the tsars' own chapel.");
-  at('facets','Palace of Facets',2414.4,1188.5,60,"Built 1487-92 by Marco Ruffo and Pietro Solario; named for its faceted stone front.");
-  at('senate','Kremlin Senate',2178.2,1793.1,110,"Built 1776-87 by Matvey Kazakov for Catherine the Great; now the presidential administration.");
-  lm('gkp','Grand Kremlin Palace',null,130,"Built 1837-49 by Konstantin Thon; about 125 m long and 47 m high.");
-  lm('bell','Tsar Bell',null,40,"Cast in 1735, 201,924 kg and 6.14 m tall; it cracked in the fire of 1737.");
-  lm('cannon','Tsar Cannon',null,40,"Cast in 1586 by Andrey Chokhov; 39 tonnes, with a bore of 890 mm.");
-  lm('alex','Alexander Garden',null,50,"Laid out in 1819-23 by Osip Bove; it holds the Tomb of the Unknown Soldier.");
-  at('bolshoi','Bolshoi Theatre',2173,3324.4,95,"Opened in 1825, designed by Joseph Bove; reopened in 2011 after renovation.");
-  lm('zary','Zaryadye Park',null,150,"Opened on 9 September 2017, on the site of the Rossiya Hotel (1967).");
+  // figures below were checked against two or more sources for each landmark (the Kremlin Museums' own pages, the encyclopaedia pages, Britannica, the Getty and MIT Dome records; see docs/worlds/moscow.md)
+  lm('spasskaya','Spasskaya Tower',null,60,'Pietro Antonio Solari built it in 1491; with its star it is 71 m high, the clock face is 6 m across, and the hipped belfry was added in 1624–25.');
+  lm('basil','Saint Basil’s Cathedral',null,90,'Built 1555–61 for Ivan the Terrible after the capture of Kazan and Astrakhan; 47.5 m high, with eight churches around the central one and a tenth added in 1588 over the grave of Basil the Blessed.');
+  lm('mausoleum','Lenin’s Mausoleum',null,60,'Alexey Shchusev’s stepped tomb was built in sixteen months and finished in 1930; it is 12 m high and faced in red granite and black labradorite.');
+  lm('gum','GUM',null,70,'Alexander Pomerantsev built it in 1890–93, with Vladimir Shukhov’s iron-and-glass vaults over three arcades; the facade along Red Square is 242 m long.');
+  lm('museum','State Historical Museum',null,90,'Vladimir Sherwood built it in 1875–81 in red brick like the Kremlin walls, and the first halls opened in 1883.');
+  lm('kazan','Kazan Cathedral',null,60,'The church of 1636 on this corner was demolished in 1936 and rebuilt in 1990–93 from old photographs and drawings.');
+  lm('ivan','Ivan the Great Bell Tower',null,70,'Finished in 1508 at about 60 m and raised to 81 m a century later, it was the tallest building in Moscow for centuries.');
+  lm('assumption','Assumption Cathedral',null,60,'Aristotele Fioravanti built it in 1475–79 on the model of the Dormition Cathedral at Vladimir, with six pillars and five domes.');
+  lm('archangel','Archangel Cathedral',null,60,'Aloisio the New built it in 1505–08, and the Moscow grand princes and tsars were buried here until the capital moved to St Petersburg.');
+  lm('annunciation','Annunciation Cathedral',null,50,'Pskov masters built it in 1484–89 with three domes; it burned in 1547 and was rebuilt in 1562–64 with nine gilded ones.');
+  lm('wall','Kremlin Wall',null,34,'The brick wall is 2,235 m long, 5 to 19 m high and 3.5 to 6.5 m thick, and encloses 27.5 hectares.');
   return out;
 })();
 const discSeen=new Set(),discQ=[];let discT=0,discUntil=0,discNext=0;
@@ -2761,74 +2734,6 @@ function weatherDraw(now,minx,maxx,miny,maxy){
     if(sp2.length){ctx.beginPath();for(let i=0;i<sp2.length;i+=3){const a=sp2[i+2],rx=(1.2+a*3.4)*S*0.55;ctx.moveTo(sp2[i]+rx,sp2[i+1]);ctx.ellipse(sp2[i],sp2[i+1],rx,rx*SQ,0,0,6.2832);}
       ctx.lineWidth=Math.max(1,Math.round(S*0.25));ctx.strokeStyle=tod===2?'rgba(165,185,230,0.42)':tcm(210,224,246,0.42);ctx.stroke();}}
   else{ctx.fillStyle=tod===2?'rgba(214,224,255,0.9)':tcm(250,252,255,0.92);ctx.fill();}
-}
-// ---------- taxi: climb into any cab and it starts looking for fares between the landmarks
-// The meter follows the published Moscow fare of Yandex Go (Econom, taxi.yandex.com/moscow/tariff/econom, valid until 1 December 2026, read on 26 November 2026): a minimum fare of 189 RUB that includes the first 3 minutes and 1 km,
-// then up to 13 RUB for each further kilometre and up to 13 RUB for each further minute (the page lists these as maximums before any demand coefficient). The tip depends on a smooth, quick ride.
-const TAXI={st:'off',from:null,to:null,fare:0,dacc:0,tacc:0,unit:0,bumps:0,bumpT:0,pv:0,t0:0,par:0,wait:0,cash:0,trips:0};
-try{const c=JSON.parse(localStorage.getItem('mos_cash')||'{}');TAXI.cash=+c.cash||0;TAXI.trips=+c.trips||0;}catch(e){}
-const TX_START=189, TX_KM=13, TX_MINR=13, TX_INC_KM=1, TX_INC_MIN=3, TX_MIN=189;
-const elTaxi=document.createElement('div'),elFare=document.createElement('div');
-elTaxi.id='taxi';elFare.id='fare';document.body.appendChild(elTaxi);document.body.appendChild(elFare);
-let taxiTxt='',fareUntil=0;
-// passengers wait at the nearest street of each landmark that a cab can reach by road ; the streets come from the world data, so a landmark far away works before its ground is made
-const CURB=[];let curbDone=false;
-function roadSpot(x,y,R){let best=null,bd=R*R;const tx0=Math.max(0,Math.floor((x-R)/TSZ)),tx1=Math.min(TXN-1,Math.floor((x+R)/TSZ)),ty0=Math.max(0,Math.floor((y-R)/TSZ)),ty1=Math.min(TYN-1,Math.floor((y+R)/TSZ));
-  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const ent=P5W.tiles.get(ty*TXN+tx);if(!ent)continue;
-    for(const li of ent.r){const l=P5W.lines[li];if(l.c<1||l.br||l.deck)continue;const p=l.p;
-      for(let i=1;i<p.length;i++){const ax=p[i-1].x,ay=p[i-1].y,bx=p[i].x,by=p[i].y,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L2)),qx=ax+dx*t,qy=ay+dy*t,d=(qx-x)**2+(qy-y)**2;if(d<bd){bd=d;best={x:qx,y:qy};}}}}
-  return best;}
-function curbBuild(){if(curbDone)return;curbDone=true;const skip=new Set();
-  for(const d of DISC){if(skip.has(d.name))continue;const p=roadSpot(d.x,d.y,200);if(p)CURB.push({x:p.x,y:p.y,name:d.name});}}
-   // built once the late landmarks are in and the first sprites are baked, so it never lands in a frame you are playing
-const usd=v=>Math.round(v)+' RUB';
-function fareToast(a,b,now){elFare.innerHTML='<small>'+a+'</small>'+b;elFare.classList.add('on');fareUntil=now+3800;}
-function taxiSave(){try{localStorage.setItem('mos_cash',JSON.stringify({cash:TAXI.cash,trips:TAXI.trips}));}catch(e){}}
-function newFare(now){
-  curbBuild();
-  const here=(a)=>Math.hypot(a.x-car.x,a.y-car.y);
-  const near=CURB.filter(p=>here(p)>90).sort((a,b)=>here(a)-here(b)).slice(0,4);if(!near.length)return;
-  const from=near[Math.floor(Math.random()*near.length)];
-  let t=CURB.filter(p=>p!==from&&Math.hypot(p.x-from.x,p.y-from.y)>600&&Math.hypot(p.x-from.x,p.y-from.y)<3600);if(!t.length)t=CURB.filter(p=>p!==from);
-  TAXI.from=from;TAXI.to=t[Math.floor(Math.random()*t.length)];TAXI.st='pick';
-  fareToast('NEW FARE','PICK UP AT '+from.name.toUpperCase(),now);
-}
-function taxiEnd(now,left){
-  if(TAXI.st==='ride'&&left){const pay=Math.max(TX_MIN,TAXI.fare);TAXI.cash+=pay;TAXI.trips++;taxiSave();fareToast('PASSENGER LEFT','METER '+usd(pay),now);}
-  else if(TAXI.st==='pick')fareToast('FARE CANCELLED','',now);
-  TAXI.st='off';if(pin&&TAXI.to&&pin.x===TAXI.to.x||pin&&TAXI.from&&pin.x===TAXI.from.x)pin=null;
-}
-function taxiUpdate(dt,now){
-  if(fareUntil&&now>fareUntil){elFare.classList.remove('on');fareUntil=0;}
-  const inTaxi=started&&mode==='car'&&car.st===ST.cars.taxi;
-  if(!inTaxi){if(TAXI.st!=='off')taxiEnd(now,true);if(taxiTxt!==''){taxiTxt='';elTaxi.style.display='none';}return;}
-  const v=Math.hypot(car.vx,car.vy);
-  if(TAXI.st==='off'){TAXI.st='idle';TAXI.wait=now+1100;elTaxi.style.display='block';}
-  if(TAXI.st==='idle'&&now>TAXI.wait)newFare(now);
-  if(TAXI.st==='pick'){const d=Math.hypot(TAXI.from.x-car.x,TAXI.from.y-car.y);pin={x:TAXI.from.x,y:TAXI.from.y};
-    if(d<26&&v<45){TAXI.st='ride';TAXI.fare=TX_START;TAXI.dacc=0;TAXI.tacc=0;TAXI.unit=0;TAXI.bumps=0;TAXI.t0=now;TAXI.pv=v;
-      TAXI.par=(Math.hypot(TAXI.to.x-TAXI.from.x,TAXI.to.y-TAXI.from.y)*1.35/85+8)*1000;pin={x:TAXI.to.x,y:TAXI.to.y};
-      fareToast('PASSENGER ABOARD','TO '+TAXI.to.name.toUpperCase(),now);}}
-  else if(TAXI.st==='ride'){
-    pin={x:TAXI.to.x,y:TAXI.to.y};
-    // the meter: the minimum fare covers the first kilometre and the first three minutes; after that every kilometre and every minute is charged
-    TAXI.dacc+=v*PXM/1000*dt;TAXI.tacc+=dt/60;TAXI.fare=TX_START+TX_KM*Math.max(0,TAXI.dacc-TX_INC_KM)+TX_MINR*Math.max(0,TAXI.tacc-TX_INC_MIN);
-    // hard knocks cost tip
-    if(TAXI.pv>55&&v<TAXI.pv*0.35&&now-TAXI.bumpT>600){TAXI.bumps++;TAXI.bumpT=now;}TAXI.pv=v;
-    const d=Math.hypot(TAXI.to.x-car.x,TAXI.to.y-car.y);
-    if(d<28&&v<45){
-      const sur=Math.max(0,TX_MIN-TAXI.fare),base=TAXI.fare+sur,quick=now-TAXI.t0<=TAXI.par,pct=TAXI.bumps===0?(quick?0.25:0.18):TAXI.bumps<=2?0.1:0,tip=Math.round(base*pct),tot=base+tip;
-      TAXI.cash+=tot;TAXI.trips++;taxiSave();
-      fareToast('FARE COMPLETE  +'+usd(tot),'METER '+usd(TAXI.fare)+(sur>0?'  ·  MINIMUM FARE +'+usd(sur):'')+'  ·  TIP '+usd(tip),now);
-      TAXI.st='idle';TAXI.wait=now+2600;pin=null;}
-  }
-  // panel
-  let a,b;
-  if(TAXI.st==='ride'){a='METER '+usd(TAXI.fare);b='TO '+TAXI.to.name.toUpperCase()+'  ·  '+Math.round(Math.hypot(TAXI.to.x-car.x,TAXI.to.y-car.y)*PXM)+' M';}
-  else if(TAXI.st==='pick'){a='TAXI  FARE WAITING';b='AT '+TAXI.from.name.toUpperCase()+'  ·  '+Math.round(Math.hypot(TAXI.from.x-car.x,TAXI.from.y-car.y)*PXM)+' M';}
-  else{a='TAXI';b='LOOKING FOR A FARE';}
-  const t='<b>'+a+'</b><span>'+b+'</span><i>EARNED '+usd(TAXI.cash)+'  ·  '+TAXI.trips+(TAXI.trips===1?' TRIP':' TRIPS')+'</i>';
-  if(t!==taxiTxt){taxiTxt=t;elTaxi.innerHTML=t;}
 }
 // ---------- small living-world touches, all drawn on the overlay canvas and only when on screen:
 // pigeons that scatter when you come close
@@ -3248,7 +3153,7 @@ function frame(now){
   if(started&&!startedAt)startedAt=now;
   if(rsDirty)resize();   // a resolution step is applied right before drawing, so the new size and the new picture reach the screen together
   const tf=performance.now();if(GLR)GLR.pump(1.5);
-  const t0=performance.now();update(dt);discUpdate(now);weatherUpdate(dt);taxiUpdate(dt,now);lifeUpdate(dt,now);const t1=performance.now();render(now);const t2=performance.now();
+  const t0=performance.now();update(dt);discUpdate(now);weatherUpdate(dt);lifeUpdate(dt,now);const t1=performance.now();render(now);const t2=performance.now();
   if((fr++&3)===0)drawMini();
   if(mapOpen)drawBig();else if(MZ.t){MZ.t=0;mzKeys(false);}
   const t3=performance.now();warm(cam.a,started?3:16);const t4=performance.now();
