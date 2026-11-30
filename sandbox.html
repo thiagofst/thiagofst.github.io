@@ -9,122 +9,221 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-
-:root{--bg:#fff;--fg:#000;--accent:#e30613;--gutter:24px}
-
-body{
-    background:var(--bg);
-    color:var(--fg);
-    font-family:'Inter','Helvetica Neue',Helvetica,Arial,sans-serif;
-    font-size:17px;
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-a{color:var(--fg);text-decoration:none}
-
-.page{max-width:1200px;margin:0 auto;padding:0 var(--gutter)}
-
-.row{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gutter)}
-
-.topbar{padding:1.4rem 0 0;font-weight:700;font-size:1rem}
-.topbar a:hover{color:var(--accent)}
-.topbar a{display:block;width:fit-content;line-height:0}
-
-header{padding:2.2rem 0 1.2rem;border-bottom:3px solid var(--fg)}
-
-h1{
-    grid-column:1/-1;
-    font-size:clamp(2.6rem,7.2vw,5.6rem);
-    font-weight:700;
-    line-height:0.98;
-    letter-spacing:-0.035em;
+:root {
+    --bg: #fff;
+    --fg: #000;
+    --accent: #e30613;
+    --gutter: 24px;
 }
 
-.item{
-    position:relative;
-    display:grid;
-    grid-template-columns:repeat(12,1fr);
-    column-gap:var(--gutter);
-    padding:1.2rem 0;
-    border-bottom:1px solid var(--fg);
+body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-.item h2{
-    grid-column:1/-1;
-    font-size:1.5rem;
-    font-weight:700;
-    letter-spacing:-.02em;
-    line-height:1.2;
+a {
+    color: var(--fg);
+    text-decoration: none;
 }
 
-.item p{
-    grid-column:1/-1;
-    font-size:1rem;
-    line-height:1.4;
-    margin-top:.2rem;
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
 }
 
-.item:hover h2{color:var(--accent)}
-
-.cover{position:absolute;inset:0}
-
-.games-section{margin-top:4rem;border-top:3px solid var(--fg)}
-
-.games-toggle{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    background:none;
-    border:0;
-    border-bottom:3px solid var(--fg);
-    padding:2.2rem 0 1.2rem;
-    font-family:inherit;
-    color:var(--fg);
-    text-align:left;
-    cursor:pointer;
+.row {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
 }
 
-.games-toggle h1{
-    font-size:clamp(2.6rem,7.2vw,5.6rem);
-    font-weight:700;
-    line-height:0.98;
-    letter-spacing:-0.035em;
+.topbar {
+    padding-top: 1.4rem;
 }
 
-.games-toggle:hover h1{color:var(--accent)}
-
-.arrow{
-    font-size:1.5rem;
-    transition:transform .25s ease;
+.topbar a {
+    display: block;
+    width: fit-content;
+    line-height: 0;
 }
 
-.games-toggle[aria-expanded="true"] .arrow{transform:rotate(180deg)}
-
-.games-content{
-    display:grid;
-    grid-template-rows:0fr;
-    transition:grid-template-rows .35s ease;
+.topbar a:hover {
+    color: var(--accent);
 }
 
-.games-content.open{grid-template-rows:1fr}
-
-.games-inner{overflow:hidden}
-
-footer{
-    padding:1rem 0 2.5rem;
-    font-size:.9rem;
-    font-weight:700;
+header {
+    padding: 3.5rem 0 1.2rem;
+    border-bottom: 3px solid var(--fg);
 }
 
-@media(max-width:800px){
-    :root{--gutter:16px}
+.site-title {
+    grid-column: 1 / -1;
+    font-size: clamp(2.6rem, 7.2vw, 5.6rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
 }
 
-@media(prefers-reduced-motion:reduce){
-    .games-content,.arrow{transition:none}
+/* Interactive tools */
+
+.tools {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+}
+
+.item {
+    position: relative;
+    grid-column: span 6;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--fg);
+}
+
+.item h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.item p {
+    font-size: 1rem;
+    line-height: 1.4;
+    margin-top: 0.2rem;
+}
+
+.item:hover h2 {
+    color: var(--accent);
+}
+
+.cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Games */
+
+.games-section {
+    margin-top: 4rem;
+    border-top: 3px solid var(--fg);
+}
+
+.games-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid var(--fg);
+    padding: 2.2rem 0 1.2rem;
+    font-family: inherit;
+    color: var(--fg);
+    text-align: left;
+    cursor: pointer;
+}
+
+.games-toggle h2 {
+    font-size: clamp(2.6rem, 7.2vw, 5.6rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+}
+
+.games-toggle:hover h2 {
+    color: var(--accent);
+}
+
+.arrow {
+    font-size: 1.5rem;
+    transition: transform 0.25s ease;
+}
+
+.games-toggle[aria-expanded="true"] .arrow {
+    transform: rotate(180deg);
+}
+
+.games-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease;
+}
+
+.games-content.open {
+    grid-template-rows: 1fr;
+}
+
+.games-inner {
+    overflow: hidden;
+}
+
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    border-bottom: 1px solid var(--fg);
+}
+
+.games-grid .item {
+    grid-column: auto;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--fg);
+}
+
+/* Cartogram and Grand Prix span both columns */
+
+.games-grid .item:first-child,
+.games-grid .item:last-child {
+    grid-column: 1 / -1;
+}
+
+footer {
+    padding: 1rem 0 2.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+@media (max-width: 800px) {
+    :root {
+        --gutter: 16px;
+    }
+
+    header {
+        padding-top: 2rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .tools {
+        grid-template-columns: 1fr;
+    }
+
+    .tools .item {
+        grid-column: 1 / -1;
+    }
+
+    .games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .games-content,
+    .arrow {
+        transition: none;
+    }
 }
 </style>
 </head>
@@ -132,74 +231,106 @@ footer{
 <body>
 <div class="page">
 
-<div class="topbar">
-<a href="index.html" aria-label="Back to home">
-<svg width="55" height="24" viewBox="1 0 55 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-<path d="M54 12H2M12 2L2 12l10 10"/>
-</svg>
-</a>
-</div>
+    <div class="topbar">
+        <a href="index.html" aria-label="Back to home">
+            <svg width="55" height="24" viewBox="1 0 55 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="square" aria-hidden="true">
+                <path d="M54 12H2M12 2L2 12l10 10"/>
+            </svg>
+        </a>
+    </div>
 
-<header>
-<div class="row">
-<h1>Sandbox</h1>
-</div>
-</header>
+    <header>
+        <div class="row">
+            <h1 class="site-title">Sandbox</h1>
+        </div>
+    </header>
 
-<main>
+    <main>
 
-<!-- Interactive tools -->
+        <section class="tools" aria-label="Interactive tools">
 
-<div class="item">
-    <a class="cover" href="sandbox/hr.html" target="_blank" aria-label="Open HRD"></a>
-    <h2>HRD</h2>
-    <p>An interactive Hertzsprung-Russell diagram</p>
-</div>
+            <div class="item">
+                <a class="cover" href="sandbox/hr.html"
+                   target="_blank" rel="noopener"
+                   aria-label="Open HRD"></a>
+                <h2>HRD</h2>
+                <p>An interactive Hertzsprung-Russell diagram</p>
+            </div>
 
-<div class="item">
-    <a class="cover" href="sandbox/planet.html" target="_blank" aria-label="Open Planet Lab"></a>
-    <h2>Planet Lab</h2>
-    <p>A simulator of transits and radial velocities for planets, spots and binaries</p>
-</div>
+            <div class="item">
+                <a class="cover" href="sandbox/planet.html"
+                   target="_blank" rel="noopener"
+                   aria-label="Open Planet Lab"></a>
+                <h2>Planet Lab</h2>
+                <p>A simulator of transits and radial velocities for planets, spots and binaries</p>
+            </div>
 
-<section class="games-section">
+        </section>
 
-<button class="games-toggle" id="gamesToggle" type="button" aria-expanded="false" aria-controls="gamesContent">
-<h1>...</h1>
-<span class="arrow" aria-hidden="true">↓</span>
-</button>
+        <section class="games-section">
 
-<div class="games-content" id="gamesContent">
-<div class="games-inner">
+            <button class="games-toggle" id="gamesToggle"
+                    type="button" aria-expanded="false"
+                    aria-controls="gamesContent">
+                <h2>...</h2>
+                <span class="arrow" aria-hidden="true">↓</span>
+            </button>
 
-<div class="item">
-    <a class="cover" href="sandbox/games/cartogram.html" target="_blank" aria-label="Open Cartogram"></a>
-    <h2>Cartogram</h2>
-    <p>A world geography game</p>
-</div>
+            <div class="games-content" id="gamesContent">
+                <div class="games-inner">
 
-<div class="item">
-    <a class="cover" href="sandbox/games/moscow.html" target="_blank" aria-label="Open Moscow"></a>
-    <h2>Moscow</h2>
-    <p></p>
-</div>
+                    <div class="games-grid">
 
-<div class="item">
-    <a class="cover" href="sandbox/games/grand-prix.html" target="_blank" aria-label="Open Grand Prix"></a>
-    <h2>Grand Prix</h2>
-    <p>Formula 1</p>
-</div>
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/cartogram.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Cartogram"></a>
+                            <h2>Cartogram</h2>
+                            <p>A world geography game</p>
+                        </div>
 
-</div>
-</div>
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/moscow.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Moscow"></a>
+                            <h2>Moscow</h2>
+                            <p></p>
+                        </div>
 
-</section>
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/rome.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Rome"></a>
+                            <h2>Rome</h2>
+                            <p></p>
+                        </div>
 
-</main>
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/grand-prix.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Grand Prix"></a>
+                            <h2>Grand Prix</h2>
+                            <p>Formula 1</p>
+                        </div>
 
-<footer>
-<strong>Thiago Ferreira dos Santos | thiago.dossantos(@)yale.edu</strong>
-</footer>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <strong>Thiago Ferreira dos Santos | thiago.dossantos(@)yale.edu</strong>
+    </footer>
 
 </div>
 
@@ -209,6 +340,7 @@ const gamesContent = document.getElementById('gamesContent');
 
 gamesToggle.addEventListener('click', () => {
     const isOpen = gamesToggle.getAttribute('aria-expanded') === 'true';
+
     gamesToggle.setAttribute('aria-expanded', String(!isOpen));
     gamesContent.classList.toggle('open', !isOpen);
 });
