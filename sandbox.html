@@ -85,7 +85,7 @@ header {
 
 .item {
     position: relative;
-    grid-column: span 6;
+    grid-column: 1 / -1;
     padding: 1.2rem 0;
     border-bottom: 1px solid var(--fg);
 }
@@ -171,8 +171,7 @@ header {
 
 .games-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gutter);
+    grid-template-columns: 1fr;
     border-bottom: 1px solid var(--fg);
 }
 
@@ -180,13 +179,6 @@ header {
     grid-column: auto;
     padding: 1.2rem 0;
     border-bottom: 1px solid var(--fg);
-}
-
-/* Cartogram and Grand Prix span both columns */
-
-.games-grid .item:first-child,
-.games-grid .item:last-child {
-    grid-column: 1 / -1;
 }
 
 footer {
@@ -214,9 +206,6 @@ footer {
         grid-column: 1 / -1;
     }
 
-    .games-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
