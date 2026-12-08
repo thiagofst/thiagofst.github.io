@@ -137,6 +137,11 @@ header {
     border-bottom: 1px solid var(--fg);
 }
 
+.games-grid.sp {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--gutter);
+}
+
 .games-grid .item {
     grid-column: auto;
     padding: 1.2rem 0;
@@ -166,6 +171,10 @@ footer {
 
     .tools .item {
         grid-column: 1 / -1;
+    }
+
+    .games-grid.sp {
+        grid-template-columns: 1fr;
     }
 
 }
@@ -224,27 +233,18 @@ footer {
         <section class="games-section">
 
             <div class="games-header">
-                <h2>...</h2>
+                <h2>LP</h2>
             </div>
 
             <div class="games-grid">
 
                 <div class="item">
                     <a class="cover"
-                       href="sandbox/games/pixel-world.html"
+                       href="sandbox/games/nightshift.html"
                        target="_blank" rel="noopener"
-                       aria-label="Open Pixel World"></a>
-                    <h2>Pixel World</h2>
-                    <p></p>
-                </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/cartogram.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Cartogram"></a>
-                    <h2>Cartogram</h2>
-                    <p>A world geography game</p>
+                       aria-label="Open Night Shift"></a>
+                    <h2>Night Shift</h2>
+                    <p>Inspired by Zombies Ate My Neighbors (SNES; 1993) and Ghoul Patrol (SNES; 1994)</p>
                 </div>
 
                 <div class="item">
@@ -258,12 +258,33 @@ footer {
 
                 <div class="item">
                     <a class="cover"
-                       href="sandbox/games/nightshift.html"
+                       href="sandbox/games/pixel-world.html"
                        target="_blank" rel="noopener"
-                       aria-label="Open Night Shift"></a>
-                    <h2>Night Shift</h2>
-                    <p>Inspired by Zombies Ate My Neighbors (SNES; 1993) and Ghoul Patrol (SNES; 1994)</p>
+                       aria-label="Open Pixel World"></a>
+                    <h2>Pixel World</h2>
+                    <p></p>
                 </div>
+
+                <div class="item">
+                    <a class="cover"
+                       href="sandbox/games/mini-golf.html"
+                       target="_blank" rel="noopener"
+                       aria-label="Open Mini Golf"></a>
+                    <h2>Mini Golf</h2>
+                    <p></p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="games-section">
+
+            <div class="games-header">
+                <h2>SP</h2>
+            </div>
+
+            <div class="games-grid sp">
 
                 <div class="item">
                     <a class="cover"
@@ -294,11 +315,11 @@ footer {
 
                 <div class="item">
                     <a class="cover"
-                       href="sandbox/games/mini-golf.html"
+                       href="sandbox/games/cartogram.html"
                        target="_blank" rel="noopener"
-                       aria-label="Open Mini Golf"></a>
-                    <h2>Mini Golf</h2>
-                    <p></p>
+                       aria-label="Open Cartogram"></a>
+                    <h2>Cartogram</h2>
+                    <p>A world geography game</p>
                 </div>
 
             </div>
