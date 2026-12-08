@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #f2f1ee; color: #111;
+    display: flex; flex-direction: column; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  header {
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+    padding: 12px 20px; border-bottom: 1px solid #111;
+  }
+  h1 { font-size: 15px; font-weight: 700; letter-spacing: .02em; margin-right: 8px; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  button, label.btn {
+    font: inherit; font-size: 13px; background: none; border: 1px solid #111;
+    color: #111; padding: 6px 11px; cursor: pointer; line-height: 1;
+  }
+  button.on { background: #111; color: #f2f1ee; }
+  .thumb {
+    width: 46px; height: 30px; padding: 0; border: 1px solid #111;
+    background-size: cover; background-position: center; opacity: .55;
+  }
+  .thumb.on { opacity: 1; outline: 2px solid #111; outline-offset: 2px; background-color: transparent; }
+  label.btn input { display: none; }
+  #status { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #board { flex: 1; position: relative; min-height: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #tray {
+    height: 150px; flex: none; border-top: 1px solid #111;
+    display: flex; align-items: center; gap: 4px; padding: 0 16px;
+    overflow-x: auto; overflow-y: hidden;
+  }
+  #tray canvas { flex: none; cursor: grab; touch-action: pan-x; }
+  .float { position: fixed; pointer-events: none; z-index: 10; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+  @media (max-height: 600px) { #tray { height: 110px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Puzzle</h1>
+  <div class="group" id="images"></div>
+  <div class="group"><label class="btn">Upload<input type="file" id="file" accept="image/*"></label></div>
+  <div class="group" id="counts"></div>
+  <div class="group">
+    <button id="gridBtn" class="on">Grid</button>
+    <button id="ghostBtn" class="on">Image</button>
+    <button id="shuffleBtn">Shuffle</button>
+  </div>
+  <div id="status"></div>
+</header>
+<div id="board"><canvas id="cv"></canvas></div>
+<div id="tray"></div>
+<canvas id="fx"></canvas>
+
+<script>
+const IMAGES = [
+  { name: "Paris", file: "Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg" },
+  { name: "Rome",  file: "Colosseo_2020.jpg" },
+  { name: "Giza",  file: "All_Gizah_Pyramids.jpg" },
+];
+const src = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${f}?width=${w}`;
+const COUNTS = [25, 50, 120];
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const hit = document.createElement("canvas").getContext("2d");
+const tray = document.getElementById("tray");
+const statusEl = document.getElementById("status");
+
+let img = null, count = 25, showGrid = true, showGhost = true;
+let W0 = 1000, H0 = 1000, cols = 5, rows = 5, pw = 0, ph = 0, T = 0, pad = 0;
+let pieces = [], view = { s: 1, ox: 0, oy: 0 }, ts = 1, dpr = 1;
+let drag = null, pending = null, solved = false;
+
+// UI
+const imgBox = document.getElementById("images");
+IMAGES.forEach(im => {
+  const b = document.createElement("button");
+  b.className = "thumb"; b.title = im.name;
+  b.style.backgroundImage = `url("${src(im.file, 160)}")`;
+  b.onclick = () => { select(imgBox, b); load(src(im.file, 2400)); };
+  imgBox.appendChild(b);
+});
+const countBox = document.getElementById("counts");
+COUNTS.forEach(n => {
+  const b = document.createElement("button");
+  b.textContent = n;
+  if (n === count) b.classList.add("on");
+  b.onclick = () => { select(countBox, b); count = n; if (img) build(); };
+  countBox.appendChild(b);
+});
+function select(box, b) { [...box.children].forEach(c => c.classList.toggle("on", c === b)); }
+
+document.getElementById("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  select(imgBox, null);
+  load(URL.createObjectURL(f));
+  e.target.value = "";
+};
+const gridBtn = document.getElementById("gridBtn"), ghostBtn = document.getElementById("ghostBtn");
+gridBtn.onclick = () => { showGrid = !showGrid; gridBtn.classList.toggle("on", showGrid); draw(); };
+ghostBtn.onclick = () => { showGhost = !showGhost; ghostBtn.classList.toggle("on", showGhost); draw(); };
+document.getElementById("shuffleBtn").onclick = () => { if (img) build(); };
+
+function load(url) {
+  statusEl.textContent = "Loading";
+  const im = new Image();
+  im.onload = () => { img = im; build(); };
+  im.onerror = () => { statusEl.textContent = "Could not load image"; };
+  im.src = url;
+}
+
+// geometry
+function pickGrid(n, aspect) {
+  let best = null;
+  for (let c = 1; c <= n; c++) {
+    if (n % c) continue;
+    const r = n / c, score = Math.abs(Math.log((aspect / c) / (1 / r)));
+    if (!best || score < best.score) best = { c, r, score };
+  }
+  return best;
+}
+
+function edge(p, x0, y0, x1, y1, nx, ny, s) {
+  if (!s) { p.lineTo(x1, y1); return; }
+  const dx = x1 - x0, dy = y1 - y0;
+  const P = (u, v) => [x0 + dx * u + nx * v * T * s, y0 + dy * u + ny * v * T * s];
+  const c = (a, b, e, f, g, h) => { const A = P(a, b), B = P(e, f), C = P(g, h); p.bezierCurveTo(A[0], A[1], B[0], B[1], C[0], C[1]); };
+  p.lineTo(...P(0.35, 0));
+  c(0.40, 0, 0.42, 0.06, 0.38, 0.12);
+  c(0.33, 0.20, 0.40, 0.27, 0.50, 0.27);
+  c(0.60, 0.27, 0.67, 0.20, 0.62, 0.12);
+  c(0.58, 0.06, 0.60, 0, 0.65, 0);
+  p.lineTo(x1, y1);
+}
+
+function shape(top, right, bottom, left) {
+  const p = new Path2D();
+  p.moveTo(0, 0);
+  edge(p, 0, 0, pw, 0, 0, -1, top);
+  edge(p, pw, 0, pw, ph, 1, 0, right);
+  edge(p, pw, ph, 0, ph, 0, 1, bottom);
+  edge(p, 0, ph, 0, 0, -1, 0, left);
+  p.closePath();
+  return p;
+}
+
+function build() {
+  const aspect = img.naturalWidth / img.naturalHeight;
+  W0 = 1000; H0 = 1000 / aspect;
+  ({ c: cols, r: rows } = pickGrid(count, aspect));
+  pw = W0 / cols; ph = H0 / rows; T = Math.min(pw, ph); pad = 0.32 * T;
+  const rnd = () => Math.random() < 0.5 ? 1 : -1;
+  const hs = [...Array(rows)].map(() => [...Array(cols)].map(rnd));
+  const vs = [...Array(rows)].map(() => [...Array(cols)].map(rnd));
+  pieces = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const top = r ? -hs[r - 1][c] : 0, bottom = r < rows - 1 ? hs[r][c] : 0;
+    const left = c ? -vs[r][c - 1] : 0, right = c < cols - 1 ? vs[r][c] : 0;
+    const tc = document.createElement("canvas");
+    const p = { r, c, cx: c * pw, cy: r * ph, x: 0, y: 0, path: shape(top, right, bottom, left),
+                where: "tray", cv: document.createElement("canvas"), tc };
+    tc.addEventListener("pointerdown", e => trayDown(e, p));
+    pieces.push(p);
+  }
+  pieces.sort(() => Math.random() - 0.5);
+  tray.replaceChildren(...pieces.map(p => p.tc));
+  tray.scrollLeft = 0;
+  solved = false; drag = null; pending = null;
+  fxRun++; fc.clearRect(0, 0, fx.width, fx.height);
+  layout(); updateStatus(); draw();
+}
+
+// sizing
+function layout() {
+  dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const s = Math.min(w * 0.96 / W0, h * 0.95 / H0);
+  view = { s, ox: (w - W0 * s) / 2, oy: (h - H0 * s) / 2 };
+  if (!img) return;
+  ts = Math.min(s, (tray.clientHeight - 16) / (ph + 2 * pad));
+  for (const p of pieces) {
+    render(p.cv, p, s);
+    render(p.tc, p, ts);
+    p.tc.style.width = (pw + 2 * pad) * ts + "px";
+    p.tc.style.height = (ph + 2 * pad) * ts + "px";
+    if (p.where === "board") clampToBoard(p);
+  }
+}
+
+function render(c, p, scale) {
+  const k = scale * dpr;
+  c.width = Math.ceil((pw + 2 * pad) * k); c.height = Math.ceil((ph + 2 * pad) * k);
+  const g = c.getContext("2d");
+  g.setTransform(k, 0, 0, k, pad * k, pad * k);
+  g.save(); g.clip(p.path);
+  g.drawImage(img, -p.cx, -p.cy, W0, H0);
+  g.lineWidth = 2 / k; g.strokeStyle = "rgba(0,0,0,.45)"; g.stroke(p.path);
+  g.restore();
+}
+
+function clampToBoard(p) {
+  const x0 = -view.ox / view.s, y0 = -view.oy / view.s;
+  const x1 = (cv.clientWidth - view.ox) / view.s, y1 = (cv.clientHeight - view.oy) / view.s;
+  p.x = Math.min(Math.max(p.x, x0 - pw / 2), x1 - pw / 2);
+  p.y = Math.min(Math.max(p.y, y0 - ph / 2), y1 - ph / 2);
+}
+
+// drawing
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(paint); }
+function paint() {
+  raf = 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!img) return;
+  const k = view.s * dpr;
+  ctx.setTransform(k, 0, 0, k, view.ox * dpr, view.oy * dpr);
+  ctx.fillStyle = "#e4e2dd"; ctx.fillRect(0, 0, W0, H0);
+  if (showGhost) { ctx.globalAlpha = 0.28; ctx.drawImage(img, 0, 0, W0, H0); ctx.globalAlpha = 1; }
+  if (showGrid) {
+    ctx.lineWidth = 1 / k; ctx.strokeStyle = "rgba(0,0,0,.35)";
+    for (const p of pieces) { ctx.save(); ctx.translate(p.cx, p.cy); ctx.stroke(p.path); ctx.restore(); }
+  }
+  ctx.lineWidth = 1 / k; ctx.strokeStyle = "#111"; ctx.strokeRect(0, 0, W0, H0);
+  for (const p of pieces) if (p.where === "locked") blit(p);
+  for (const p of pieces) if (p.where === "board") blit(p);
+}
+function blit(p) { ctx.drawImage(p.cv, p.x - pad, p.y - pad, pw + 2 * pad, ph + 2 * pad); }
+
+// dragging: a piece in motion floats above everything as its own canvas
+function trayDown(e, p) {
+  if (solved || e.button > 0) return;
+  const r = p.tc.getBoundingClientRect();
+  pending = { p, e, sx: e.clientX, sy: e.clientY,
+              gx: (e.clientX - r.left) / ts * view.s, gy: (e.clientY - r.top) / ts * view.s };
+}
+cv.addEventListener("pointerdown", e => {
+  if (!img || solved || e.button > 0) return;
+  const [x, y] = world(e.clientX, e.clientY);
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const p = pieces[i];
+    if (p.where !== "board" || !hit.isPointInPath(p.path, x - p.x, y - p.y)) continue;
+    startDrag(p, (x - p.x + pad) * view.s, (y - p.y + pad) * view.s, e);
+    return;
+  }
+});
+
+function startDrag(p, gx, gy, e) {
+  pending = null;
+  p.where = "drag";
+  p.tc.style.display = "none";
+  const f = p.cv;
+  f.className = "float";
+  f.style.width = (pw + 2 * pad) * view.s + "px";
+  f.style.height = (ph + 2 * pad) * view.s + "px";
+  document.body.appendChild(f);
+  drag = { p, gx, gy };
+  moveFloat(e.clientX, e.clientY);
+  draw();
+}
+function moveFloat(x, y) {
+  drag.p.cv.style.left = x - drag.gx + "px";
+  drag.p.cv.style.top = y - drag.gy + "px";
+}
+
+window.addEventListener("pointermove", e => {
+  if (pending && pending.e.pointerId === e.pointerId) {
+    const dx = e.clientX - pending.sx, dy = e.clientY - pending.sy;
+    const touch = e.pointerType !== "mouse";
+    if ((touch && dy < -6 && Math.abs(dy) > Math.abs(dx)) || (!touch && Math.hypot(dx, dy) > 4))
+      startDrag(pending.p, pending.gx, pending.gy, e);
+  }
+  if (drag) moveFloat(e.clientX, e.clientY);
+});
+window.addEventListener("pointerup", e => { pending = null; if (drag) drop(e.clientX, e.clientY); });
+window.addEventListener("pointercancel", () => { pending = null; if (drag) drop(-1, -1, true); });
+
+function world(cx, cy) {
+  const r = cv.getBoundingClientRect();
+  return [(cx - r.left - view.ox) / view.s, (cy - r.top - view.oy) / view.s];
+}
+
+function drop(cx, cy, cancel) {
+  const { p, gx, gy } = drag; drag = null;
+  p.cv.remove(); p.cv.className = ""; p.cv.style.cssText = "";
+  const b = cv.getBoundingClientRect();
+  const onBoard = !cancel && cy >= b.top && cy < b.bottom && cx >= b.left && cx < b.right;
+  if (!onBoard) { p.where = "tray"; p.tc.style.display = ""; draw(); return; }
+  const [wx, wy] = world(cx - gx, cy - gy);
+  p.x = wx + pad; p.y = wy + pad;
+  if (Math.hypot(p.x - p.cx, p.y - p.cy) < 0.28 * T) {
+    p.x = p.cx; p.y = p.cy; p.where = "locked";
+    p.tc.remove();
+    if (pieces.every(q => q.where === "locked")) { solved = true; fireworks(); }
+  } else {
+    p.where = "board"; clampToBoard(p);
+    pieces.splice(pieces.indexOf(p), 1); pieces.push(p);
+  }
+  updateStatus(); draw();
+}
+
+tray.addEventListener("wheel", e => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tray.scrollLeft += e.deltaY; e.preventDefault(); }
+}, { passive: false });
+
+function updateStatus() {
+  const done = pieces.filter(p => p.where === "locked").length;
+  statusEl.textContent = solved ? "Solved" : `${done} / ${pieces.length}`;
+}
+
+// fireworks
+const fx = document.getElementById("fx"), fc = fx.getContext("2d");
+let fxRun = 0;
+function fireworks() {
+  const run = ++fxRun, d = window.devicePixelRatio || 1;
+  fx.width = innerWidth * d; fx.height = innerHeight * d;
+  fc.setTransform(d, 0, 0, d, 0, 0);
+  const rockets = [], sparks = [], end = performance.now() + 6000;
+  let next = 0, last = performance.now();
+  for (let i = 0; i < 4; i++) launch();
+  function launch() {
+    rockets.push({ x: innerWidth * (0.15 + Math.random() * 0.7), y: innerHeight,
+                   vx: (Math.random() - 0.5) * 120, vy: -innerHeight * (0.9 + Math.random() * 0.35),
+                   ty: innerHeight * (0.15 + Math.random() * 0.35), hue: Math.random() * 360 });
+  }
+  function burst(r) {
+    const n = 110 + Math.random() * 60, sp = 220 + Math.random() * 160;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = sp * (0.4 + Math.random() * 0.6);
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1,
+                    decay: 0.45 + Math.random() * 0.35, hue: r.hue + (Math.random() - 0.5) * 40 });
+    }
+  }
+  function frame(now) {
+    if (run !== fxRun) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (now < end && now > next) { launch(); launch(); if (Math.random() < 0.5) launch(); next = now + 220 + Math.random() * 300; }
+    fc.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.x += r.vx * dt; r.y += r.vy * dt; r.vy += 300 * dt;
+      fc.fillStyle = `hsl(${r.hue},100%,85%)`;
+      fc.beginPath(); fc.arc(r.x, r.y, 3.5, 0, 7); fc.fill();
+      if (r.y <= r.ty || r.vy >= 0) { burst(r); rockets.splice(i, 1); }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.vx *= 0.985; s.vy = s.vy * 0.985 + 110 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.decay * dt;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      fc.fillStyle = `hsla(${s.hue},100%,62%,${Math.min(1, s.life * 1.4)})`;
+      fc.beginPath(); fc.arc(s.x, s.y, 3.2 * s.life + 1, 0, 7); fc.fill();
+    }
+    if (now < end || rockets.length || sparks.length) requestAnimationFrame(frame);
+    else fc.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  requestAnimationFrame(frame);
+}
+
+let rt = 0;
+window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); draw(); }, 80); });
+layout();
+imgBox.firstChild.click();
+</script>
+</body>
+</html>
