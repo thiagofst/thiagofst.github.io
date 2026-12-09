@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Hockey</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: Inter, system-ui, sans-serif; color: #111; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 1280px; height: 720px; transform-origin: center center; flex: none; }
+  #table { position: absolute; left: 420px; top: 20px; width: 440px; height: 680px; touch-action: none; }
+  .label { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; }
+  #left { position: absolute; left: 80px; top: 60px; width: 280px; display: flex; flex-direction: column; gap: 24px; }
+  .big { font-size: 120px; font-weight: 800; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .rule { height: 2px; background: #111; }
+  #right { position: absolute; left: 920px; top: 60px; width: 280px; display: flex; flex-direction: column; gap: 20px; }
+  .levels { display: flex; flex-direction: column; border: 2px solid #111; }
+  .levels button { font: 600 17px Inter, sans-serif; padding: 14px 18px; border: 0; text-align: left; background: #fff; color: #111; cursor: pointer; }
+  .levels button + button { border-top: 2px solid #111; }
+  .levels button.on { background: #111; color: #fff; }
+  .cta { font: 800 20px Inter, sans-serif; background: #d62828; color: #fff; border: 0; padding: 18px 32px; cursor: pointer; align-self: flex-start; }
+  .ghost { font: 600 15px Inter, sans-serif; background: #fff; color: #111; border: 2px solid #111; padding: 10px 18px; cursor: pointer; align-self: flex-start; }
+  .title { font-size: 56px; font-weight: 800; line-height: 1; margin: 0; }
+  .hide { display: none !important; }
+  #note { font-size: 15px; color: #444; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+  <div id="left">
+    <div class="label">AIR HOCKEY</div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div class="label" style="color: #d62828" id="cpuLabel">CPU · HARD</div>
+      <div class="big" style="color: #d62828" id="cpuScore">0</div>
+    </div>
+    <div class="rule"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div class="big" id="youScore">0</div>
+      <div class="label">YOU</div>
+    </div>
+  </div>
+  <canvas id="table"></canvas>
+  <div id="right">
+    <div id="menu" style="display: flex; flex-direction: column; gap: 20px">
+      <h1 class="title" id="headline">Air<br>Hockey</h1>
+      <div id="note">First to 7</div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="label">CPU</div>
+        <div class="levels" id="levels">
+          <button type="button" data-l="0">Easy</button>
+          <button type="button" data-l="1">Medium</button>
+          <button type="button" data-l="2" class="on">Hard</button>
+          <button type="button" data-l="3">Professional</button>
+        </div>
+      </div>
+      <button type="button" class="cta" id="play">Play</button>
+    </div>
+    <div id="hud" class="hide" style="display: flex; flex-direction: column; gap: 12px">
+      <div class="label">FIRST TO 7</div>
+      <button type="button" class="ghost" id="quit">Menu</button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+(() => {
+  const TW = 412, TH = 652, RIM = 14, CORNER = 48, GOAL = 140;
+  const PR = 19, MR = 38, WIN = 7;
+  const LEVELS = [
+    { name: "Easy", speed: 420, react: 0.28, err: 46, attack: 0.35, predict: false },
+    { name: "Medium", speed: 680, react: 0.16, err: 24, attack: 0.55, predict: false },
+    { name: "Hard", speed: 980, react: 0.08, err: 10, attack: 0.8, predict: true },
+    { name: "Professional", speed: 1400, react: 0.025, err: 2, attack: 1.0, predict: true }
+  ];
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), cv = $("table"), ctx = cv.getContext("2d", { alpha: false });
+  const bg = document.createElement("canvas"), bctx = bg.getContext("2d");
+  let DPR = 1;
+  let stallT = 0, level = 2, state = "menu", score = { you: 0, cpu: 0 }, pauseT = 0, flash = 0, lastScorer = null;
+  const puck = { x: TW / 2, y: TH / 2, vx: 0, vy: 0 };
+  const you = { x: TW / 2, y: TH - 90, vx: 0, vy: 0, tx: TW / 2, ty: TH - 90 };
+  const cpu = { x: TW / 2, y: 90, vx: 0, vy: 0, tx: TW / 2, ty: 90, hold: 0 };
+  const trail = [];
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = `scale(${s})`;
+    DPR = Math.min((window.devicePixelRatio || 1) * s, 2.5);
+    cv.width = bg.width = Math.round(440 * DPR);
+    cv.height = bg.height = Math.round(680 * DPR);
+    drawStatic();
+  }
+
+  function setLevel(l) {
+    level = l;
+    document.querySelectorAll("#levels button").forEach((b) => b.classList.toggle("on", +b.dataset.l === l));
+    $("cpuLabel").textContent = "CPU · " + LEVELS[l].name.toUpperCase();
+  }
+  document.querySelectorAll("#levels button").forEach((b) => b.addEventListener("click", () => setLevel(+b.dataset.l)));
+
+  function resetPositions(serveTo) {
+    puck.x = TW / 2; puck.vx = 0; puck.vy = 0;
+    puck.y = serveTo === "cpu" ? TH / 2 - 110 : serveTo === "you" ? TH / 2 + 110 : TH / 2;
+    cpu.x = TW / 2; cpu.y = 90; cpu.vx = cpu.vy = 0;
+    trail.length = 0;
+  }
+  function start() {
+    score.you = 0; score.cpu = 0; updateScore();
+    resetPositions("you");
+    state = "play"; pauseT = 0.6; cv.style.cursor = "none";
+    $("menu").classList.add("hide"); $("hud").classList.remove("hide");
+  }
+  function toMenu(headline, note) {
+    state = "menu"; cv.style.cursor = "default";
+    $("headline").innerHTML = headline;
+    $("note").textContent = note;
+    $("play").textContent = headline === "Air<br>Hockey" ? "Play" : "Rematch";
+    $("menu").classList.remove("hide"); $("hud").classList.add("hide");
+  }
+  $("play").addEventListener("click", start);
+  $("quit").addEventListener("click", () => toMenu("Air<br>Hockey", "First to 7"));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state === "play") toMenu("Air<br>Hockey", "First to 7");
+  });
+  function updateScore() { $("youScore").textContent = score.you; $("cpuScore").textContent = score.cpu; }
+
+  function pointer(e) {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 440 - RIM;
+    const y = (e.clientY - r.top) / r.height * 680 - RIM;
+    you.tx = x; you.ty = y;
+  }
+  cv.addEventListener("pointermove", pointer);
+  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); pointer(e); });
+
+  function clampMallet(m, top) {
+    m.x = Math.max(MR, Math.min(TW - MR, m.x));
+    if (top) m.y = Math.max(MR, Math.min(TH / 2 - MR, m.y));
+    else m.y = Math.max(TH / 2 + MR, Math.min(TH - MR, m.y));
+  }
+  function moveMallet(m, tx, ty, maxSpeed, dt, top) {
+    const ox = m.x, oy = m.y;
+    let dx = tx - m.x, dy = ty - m.y;
+    const d = Math.hypot(dx, dy), step = maxSpeed * dt;
+    if (d > step) { dx *= step / d; dy *= step / d; }
+    m.x += dx; m.y += dy;
+    clampMallet(m, top);
+    m.vx = dt > 0 ? (m.x - ox) / dt : 0; m.vy = dt > 0 ? (m.y - oy) / dt : 0;
+  }
+  function collide(m) {
+    const dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy);
+    if (d >= PR + MR || d === 0) return false;
+    const nx = dx / d, ny = dy / d;
+    puck.x = m.x + nx * (PR + MR); puck.y = m.y + ny * (PR + MR);
+    const rvx = puck.vx - m.vx, rvy = puck.vy - m.vy;
+    const vn = rvx * nx + rvy * ny;
+    if (vn < 0) {
+      const j = -(1 + 0.9) * vn;
+      puck.vx += j * nx; puck.vy += j * ny;
+    }
+    const sp = Math.hypot(puck.vx, puck.vy), cap = 1450;
+    if (sp > cap) { puck.vx *= cap / sp; puck.vy *= cap / sp; }
+    return true;
+  }
+  function walls() {
+    const gx0 = (TW - GOAL) / 2, gx1 = (TW + GOAL) / 2, inGoal = puck.x > gx0 + PR * 0.3 && puck.x < gx1 - PR * 0.3;
+    if (puck.x < PR) { puck.x = PR; puck.vx = Math.abs(puck.vx) * 0.9; }
+    if (puck.x > TW - PR) { puck.x = TW - PR; puck.vx = -Math.abs(puck.vx) * 0.9; }
+    if (!inGoal) {
+      if (puck.y < PR) { puck.y = PR; puck.vy = Math.abs(puck.vy) * 0.9; }
+      if (puck.y > TH - PR) { puck.y = TH - PR; puck.vy = -Math.abs(puck.vy) * 0.9; }
+    }
+    for (const [cx, cy] of [[CORNER, CORNER], [TW - CORNER, CORNER], [CORNER, TH - CORNER], [TW - CORNER, TH - CORNER]]) {
+      const inX = cx === CORNER ? puck.x < cx : puck.x > cx, inY = cy === CORNER ? puck.y < cy : puck.y > cy;
+      if (!inX || !inY) continue;
+      const dx = puck.x - cx, dy = puck.y - cy, d = Math.hypot(dx, dy), lim = CORNER - PR;
+      if (d > lim && d > 0) {
+        const nx = dx / d, ny = dy / d;
+        puck.x = cx + nx * lim; puck.y = cy + ny * lim;
+        const vn = puck.vx * nx + puck.vy * ny;
+        if (vn > 0) { puck.vx -= 1.9 * vn * nx; puck.vy -= 1.9 * vn * ny; }
+      }
+    }
+    if (puck.y < -PR) return "you";
+    if (puck.y > TH + PR) return "cpu";
+    return null;
+  }
+
+  function predictX(lineY) {
+    if (Math.abs(puck.vy) < 1) return puck.x;
+    const t = (lineY - puck.y) / puck.vy;
+    if (t < 0) return puck.x;
+    let x = puck.x + puck.vx * t;
+    const lo = PR, hi = TW - PR, span = hi - lo;
+    x = x - lo;
+    x = ((x % (2 * span)) + 2 * span) % (2 * span);
+    if (x > span) x = 2 * span - x;
+    return x + lo;
+  }
+  function cpuThink(dt) {
+    const L = LEVELS[level];
+    cpu.hold -= dt;
+    if (cpu.hold > 0) return;
+    cpu.hold = L.react;
+    const err = () => (Math.random() * 2 - 1) * L.err;
+    const inHalf = puck.y < TH / 2 + MR * 0.6;
+    const slow = Math.hypot(puck.vx, puck.vy) < 260;
+    const coming = puck.vy < -40;
+    if (inHalf && (slow || !coming || puck.y < cpu.y + 10) && Math.random() < 0.4 + 0.6 * L.attack) {
+      const nearWall = puck.x < PR + 14 || puck.x > TW - PR - 14;
+      if (nearWall && puck.y > cpu.y) {
+        const side = puck.x < TW / 2 ? 1 : -1;
+        cpu.tx = puck.x + side * 34; cpu.ty = puck.y - 40;
+      } else if (puck.y < cpu.y + 6) {
+        cpu.tx = puck.x + (puck.x < TW / 2 ? 60 : -60); cpu.ty = Math.max(MR, puck.y - 70);
+      } else {
+        if (cpu.aimT === undefined || cpu.aimT <= 0) {
+          const open = you.x < TW / 2 ? TW / 2 + GOAL * 0.3 : TW / 2 - GOAL * 0.3;
+          const r = Math.random();
+          cpu.aim = r < 0.45 * L.attack ? -open : r < 0.9 * L.attack ? 2 * TW - open : open;
+          cpu.aimT = 0.6;
+        }
+        cpu.aimT -= L.react;
+        const gx = cpu.aim + err() * 2, gy = TH + 30;
+        const ax = puck.x - gx, ay = puck.y - gy, al = Math.hypot(ax, ay);
+        const through = 60 * L.attack;
+        cpu.tx = puck.x - (ax / al) * (MR + PR - through) + err();
+        cpu.ty = puck.y - (ay / al) * (MR + PR - through) + err();
+      }
+    } else {
+      const lineY = 70 + 30 * L.attack;
+      const px = coming && L.predict ? predictX(lineY) : puck.x;
+      const gx = TW / 2 + (px - TW / 2) * 0.55;
+      cpu.tx = gx + err(); cpu.ty = lineY;
+    }
+  }
+
+  function step(dt) {
+    if (state !== "play") {
+      moveMallet(you, you.tx, you.ty, 3000, dt, false);
+      return;
+    }
+    if (pauseT > 0) {
+      pauseT -= dt;
+      moveMallet(you, you.tx, you.ty, 3000, dt, false);
+      moveMallet(cpu, TW / 2, 90, LEVELS[level].speed, dt, true);
+      return;
+    }
+    const sub = 6, h = dt / sub;
+    cpuThink(dt);
+    for (let i = 0; i < sub; i++) {
+      moveMallet(you, you.tx, you.ty, 3000, h, false);
+      moveMallet(cpu, cpu.tx, cpu.ty, LEVELS[level].speed, h, true);
+      puck.x += puck.vx * h; puck.y += puck.vy * h;
+      const f = Math.exp(-0.32 * h);
+      puck.vx *= f; puck.vy *= f;
+      collide(you); collide(cpu);
+      const g = walls();
+      if (g) { goal(g); return; }
+    }
+    const slowP = Math.hypot(puck.vx, puck.vy) < 40;
+    const centre = Math.abs(puck.y - TH / 2) < MR + PR;
+    const tucked = (puck.x < CORNER || puck.x > TW - CORNER) && (puck.y < CORNER || puck.y > TH - CORNER);
+    if (slowP && (centre || tucked)) stallT += dt; else stallT = 0;
+    if (stallT > 1.0) {
+      stallT = 0;
+      const dx = TW / 2 - puck.x, dy = centre ? (Math.random() < 0.5 ? -60 : 60) : TH / 2 - puck.y, d = Math.hypot(dx, dy) || 1;
+      puck.vx = dx / d * 280; puck.vy = dy / d * 280;
+    }
+    trail.push([puck.x, puck.y]);
+    if (trail.length > 6) trail.shift();
+  }
+  function goal(who) {
+    score[who]++;
+    updateScore();
+    flash = 0.5; lastScorer = who;
+    if (score[who] >= WIN) {
+      resetPositions(null);
+      toMenu(who === "you" ? "You<br>win" : "CPU<br>wins", `${score.you} – ${score.cpu} · ${LEVELS[level].name}`);
+      return;
+    }
+    resetPositions(who === "you" ? "cpu" : "you");
+    pauseT = 0.9;
+  }
+
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function drawStatic() {
+    const c = bctx;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.fillStyle = "#fff"; c.fillRect(0, 0, 440, 680);
+    c.fillStyle = "#111"; rr(c, 0, 0, 440, 680, 60); c.fill();
+    c.fillStyle = "#f6f6f6"; rr(c, RIM, RIM, TW, TH, CORNER); c.fill();
+    const gx = RIM + (TW - GOAL) / 2;
+    c.fillRect(gx, 4, GOAL, RIM); c.fillRect(gx, RIM + TH - 2, GOAL, RIM - 2);
+    c.save(); c.translate(RIM, RIM);
+    c.fillStyle = "#e2e2e2";
+    for (let y = 20; y < TH; y += 22) for (let x = 20; x < TW; x += 22) c.fillRect(x, y, 1.6, 1.6);
+    c.strokeStyle = "#d62828"; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(0, TH / 2); c.lineTo(TW, TH / 2); c.stroke();
+    c.lineWidth = 3; c.beginPath(); c.arc(TW / 2, TH / 2, 74, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = "#111"; c.lineWidth = 2;
+    c.beginPath(); c.arc(TW / 2, 0, 95, 0, Math.PI); c.stroke();
+    c.beginPath(); c.arc(TW / 2, TH, 95, Math.PI, 2 * Math.PI); c.stroke();
+    c.restore();
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(bg, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.save(); ctx.translate(RIM, RIM);
+    trail.forEach(([x, y], i) => {
+      ctx.globalAlpha = 0.04 + i * 0.025;
+      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(x, y, PR * (0.5 + i * 0.08), 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(puck.x, puck.y, PR, 0, Math.PI * 2); ctx.fill();
+    for (const [m, a, b] of [[cpu, "#d62828", "#a51d1d"], [you, "#111", "#444"]]) {
+      ctx.fillStyle = a; ctx.beginPath(); ctx.arc(m.x, m.y, MR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = b; ctx.beginPath(); ctx.arc(m.x, m.y, 17, 0, Math.PI * 2); ctx.fill();
+    }
+    if (flash > 0) {
+      ctx.globalAlpha = Math.min(flash * 2, 0.5);
+      ctx.fillStyle = lastScorer === "you" ? "#111" : "#d62828";
+      ctx.fillRect(0, lastScorer === "you" ? 0 : TH - 8, TW, 8);
+      ctx.globalAlpha = 1;
+    }
+    if (state === "menu") { ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fillRect(-RIM, -RIM, 440, 680); }
+    ctx.restore();
+  }
+
+  window.addEventListener("resize", fit);
+  fit();
+  const perf = { n: 0, work: 0, worst: 0 };
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.max(0.001, Math.min((t - last) / 1000, 1 / 30));
+    last = t;
+    flash = Math.max(0, flash - dt);
+    const w0 = performance.now();
+    step(dt);
+    draw();
+    const w = performance.now() - w0;
+    perf.n++; perf.work += w; if (perf.n > 30) perf.worst = Math.max(perf.worst, w);
+    requestAnimationFrame(frame);
+  }
+  window.__ah = { perf, puck, you, cpu, score, start, setLevel, get state() { return state; } };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
