@@ -131,15 +131,52 @@ header {
     letter-spacing: -0.035em;
 }
 
-.games-grid {
-    display: grid;
-    grid-template-columns: 1fr;
+.tabs {
+    display: flex;
+    gap: 1.2rem;
+    padding: 1rem 0 0.8rem;
     border-bottom: 1px solid var(--fg);
 }
 
-.games-grid.sp {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: var(--gutter);
+.tab {
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--fg);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0.3;
+    transition: opacity 0.2s;
+}
+
+.tab.active {
+    opacity: 1;
+}
+
+.tab:hover {
+    color: var(--accent);
+    opacity: 1;
+}
+
+.slider {
+    overflow: hidden;
+}
+
+.track {
+    display: flex;
+    align-items: flex-start;
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.games-grid {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    border-bottom: 1px solid var(--fg);
 }
 
 .games-grid .item {
@@ -171,10 +208,6 @@ footer {
 
     .tools .item {
         grid-column: 1 / -1;
-    }
-
-    .games-grid.sp {
-        grid-template-columns: 1fr;
     }
 
 }
@@ -233,95 +266,98 @@ footer {
         <section class="games-section">
 
             <div class="games-header">
-                <h2>LP</h2>
+                <h2>...</h2>
             </div>
 
-            <div class="games-grid">
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/nightshift.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Night Shift"></a>
-                    <h2>Night Shift</h2>
-                    <p>Inspired by Zombies Ate My Neighbors (SNES; 1993) and Ghoul Patrol (SNES; 1994)</p>
-                </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/grand-prix.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Grand Prix"></a>
-                    <h2>Grand Prix</h2>
-                    <p>Formula 1</p>
-                </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/pixel-world.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Pixel World"></a>
-                    <h2>Pixel World</h2>
-                    <p></p>
-                </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/mini-golf.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Mini Golf"></a>
-                    <h2>Mini Golf</h2>
-                    <p></p>
-                </div>
-
+            <div class="tabs" role="tablist">
+                <button class="tab active" role="tab" aria-selected="true" aria-controls="lp">LP</button>
+                <button class="tab" role="tab" aria-selected="false" aria-controls="sp">SP</button>
             </div>
 
-        </section>
+            <div class="slider">
+                <div class="track">
 
-        <section class="games-section">
+                    <div class="games-grid" id="lp" role="tabpanel">
 
-            <div class="games-header">
-                <h2>SP</h2>
-            </div>
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/nightshift.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Night Shift"></a>
+                            <h2>Night Shift</h2>
+                            <p>Inspired by Zombies Ate My Neighbors (SNES; 1993) and Ghoul Patrol (SNES; 1994)</p>
+                        </div>
 
-            <div class="games-grid sp">
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/grand-prix.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Grand Prix"></a>
+                            <h2>Grand Prix</h2>
+                            <p>Formula 1</p>
+                        </div>
 
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/billiards.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Billiards"></a>
-                    <h2>Billiards</h2>
-                    <p></p>
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/pixel-world.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Pixel World"></a>
+                            <h2>Pixel World</h2>
+                            <p></p>
+                        </div>
+
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/mini-golf.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Mini Golf"></a>
+                            <h2>Mini Golf</h2>
+                            <p></p>
+                        </div>
+
+                    </div>
+
+                    <div class="games-grid" id="sp" role="tabpanel" inert>
+
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/billiards.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Billiards"></a>
+                            <h2>Billiards</h2>
+                            <p></p>
+                        </div>
+
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/cards.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Cards"></a>
+                            <h2>Solitaire, Poker, and Blackjack</h2>
+                            <p></p>
+                        </div>
+
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/jigsaw-puzzle.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Jigsaw Puzzle"></a>
+                            <h2>Jigsaw Puzzle</h2>
+                            <p></p>
+                        </div>
+
+                        <div class="item">
+                            <a class="cover"
+                               href="sandbox/games/cartogram.html"
+                               target="_blank" rel="noopener"
+                               aria-label="Open Cartogram"></a>
+                            <h2>Cartogram</h2>
+                            <p>A world geography game</p>
+                        </div>
+
+                    </div>
+
                 </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/cards.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Cards"></a>
-                    <h2>Solitaire, Poker, and Blackjack</h2>
-                    <p></p>
-                </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/jigsaw-puzzle.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Jigsaw Puzzle"></a>
-                    <h2>Jigsaw Puzzle</h2>
-                    <p></p>
-                </div>
-
-                <div class="item">
-                    <a class="cover"
-                       href="sandbox/games/cartogram.html"
-                       target="_blank" rel="noopener"
-                       aria-label="Open Cartogram"></a>
-                    <h2>Cartogram</h2>
-                    <p>A world geography game</p>
-                </div>
-
             </div>
 
         </section>
@@ -333,6 +369,35 @@ footer {
     </footer>
 
 </div>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.track .games-grid');
+const track = document.querySelector('.track');
+let current = 0;
+
+function show(i) {
+    current = Math.max(0, Math.min(panels.length - 1, i));
+    track.style.transform = `translateX(-${current * 100}%)`;
+    tabs.forEach((t, k) => {
+        t.classList.toggle('active', k === current);
+        t.setAttribute('aria-selected', k === current);
+    });
+    panels.forEach((p, k) => p.inert = k !== current);
+}
+
+tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+
+let x0 = null;
+const slider = document.querySelector('.slider');
+slider.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+slider.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    x0 = null;
+});
+</script>
 
 </body>
 </html>
