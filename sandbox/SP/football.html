@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1b2a; overflow: hidden; }
+  body { font-family: Inter, system-ui, sans-serif; color: #fff; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: center center; }
+  #cv { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; touch-action: none; }
+  .bar { position: absolute; top: 24px; display: flex; align-items: stretch; font-weight: 800; font-size: 18px; }
+  .bar > div, .bar > button { padding: 8px 14px; }
+  .k { background: #1f4fa3; color: #fff; }
+  .y { background: #f2c230; color: #0d1b2a; }
+  .w { background: #fff; color: #0d1b2a; }
+  .r { background: #2e9e5b; color: #fff; font-variant-numeric: tabular-nums; }
+  .bar button { font: 800 18px Inter, sans-serif; border: 0; cursor: pointer; }
+  .hide { display: none !important; }
+  .label { position: absolute; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; }
+  .disc { position: absolute; border-radius: 50%; cursor: pointer; font: 600 0 Inter, sans-serif; padding: 0; }
+  .discname { position: absolute; text-align: center; font-size: 16px; font-weight: 600; pointer-events: none; }
+  .discname.on { font-weight: 800; }
+  #kick { position: absolute; left: 572px; top: 358px; width: 136px; height: 72px; background: #f2c230; color: #0d1b2a; font: 800 18px Inter, sans-serif; border: 4px solid #1f4fa3; cursor: pointer; }
+  #banner { position: absolute; left: 114px; right: 114px; top: 340px; height: 104px; background: #f2c230; color: #0d1b2a; display: flex; align-items: center; justify-content: center; gap: 24px; }
+  #banner .big { font-size: 64px; font-weight: 800; letter-spacing: 0.04em; }
+  #banner .small { font-size: 18px; font-weight: 600; }
+  #banner button { font: 800 16px Inter, sans-serif; background: #0d1b2a; color: #fff; border: 0; padding: 12px 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="titlebar" style="position: absolute; left: 100px; top: 22px; display: flex; align-items: baseline; gap: 16px">
+    <span style="font-size: 30px; font-weight: 800">Football</span>
+    <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #f2c230">BUTTON FOOTBALL</span>
+  </div>
+  <div id="score" class="bar hide" style="left: 100px">
+    <div class="y">YOU</div><div class="w" id="sc">0 – 0</div><div class="k">CPU</div><div class="r" id="clock">1st · 5:00</div>
+  </div>
+  <div id="right" class="bar hide" style="right: 100px">
+    <div class="w" id="turn">YOUR MOVE</div><div class="k" id="lvl">CPU · HARD</div><button type="button" class="w" id="quit">Menu</button>
+  </div>
+  <div id="menu"></div>
+  <div id="banner" class="hide"></div>
+</div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d", { alpha: false });
+  const FX0 = 114, FX1 = 1166, FY0 = 98, FY1 = 686;
+  const GL = 144, GR = 1136, GY0 = 356, GY1 = 428, CX = 640, CY = 392;
+  const RB = 21, RBALL = 8, MB = 3, MBALL = 1;
+  const FRB = 430, FRBALL = 250, VMAX = 1400, DRAG = 150;
+  const LEVELS = [
+    { name: "Easy", cands: 6, noise: 0.32, pnoise: 0.4 },
+    { name: "Medium", cands: 40, noise: 0.09, pnoise: 0.16 },
+    { name: "Hard", cands: 120, noise: 0.035, pnoise: 0.07 },
+    { name: "Professional", cands: 260, noise: 0.01, pnoise: 0.03 }
+  ];
+  const LENGTHS = [3, 5, 10];
+  let level = 2, lenIdx = 1;
+  let mode = "menu", turn = "you", half = 1, clock = 0, score = { you: 0, cpu: 0 }, bannerT = 0, after = null, kickFirst = "you";
+  let kDrag = null, bodies = [], keepers = [], aim = null, hover = -1, think = null, thinkDelay = 0;
+
+  // ---------- layout ----------
+  let DPR = 1;
+  const stat = document.createElement("canvas"), sctx = stat.getContext("2d");
+  const sprites = {};
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = `scale(${s})`;
+    DPR = Math.min((window.devicePixelRatio || 1) * s, 2);
+    cv.width = stat.width = Math.round(1280 * DPR);
+    cv.height = stat.height = Math.round(720 * DPR);
+    drawStatic();
+    makeSprites();
+  }
+  function drawStatic() {
+    const c = sctx;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.fillStyle = "#0d1b2a"; c.fillRect(0, 0, 1280, 720);
+    c.fillStyle = "#2f7d43"; c.fillRect(FX0, FY0, FX1 - FX0, FY1 - FY0);
+    c.fillStyle = "#2a723c";
+    for (let k = 0; k < 7; k++) c.fillRect(FX0 + k * 152, FY0, 76, FY1 - FY0);
+    c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 3;
+    c.strokeRect(GL, 128, GR - GL, 528);
+    c.beginPath(); c.moveTo(CX, 128); c.lineTo(CX, 656); c.stroke();
+    c.beginPath(); c.arc(CX, CY, 72, 0, Math.PI * 2); c.stroke();
+    c.strokeRect(GL, 252, 150, 280); c.strokeRect(GL, 322, 54, 140);
+    c.strokeRect(GR - 150, 252, 150, 280); c.strokeRect(GR - 54, 322, 54, 140);
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(CX, CY, 4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.2)"; c.strokeStyle = "#fff"; c.lineWidth = 2;
+    c.fillRect(120, GY0, 24, GY1 - GY0); c.strokeRect(120, GY0, 24, GY1 - GY0);
+    c.fillRect(GR, GY0, 24, GY1 - GY0); c.strokeRect(GR, GY0, 24, GY1 - GY0);
+  }
+  function sprite(r, draw) {
+    const s = document.createElement("canvas"), pad = 8, size = Math.ceil((r * 2 + pad * 2) * DPR);
+    s.width = s.height = size;
+    const c = s.getContext("2d");
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.translate(r + pad, r + pad);
+    draw(c);
+    return { c: s, off: r + pad };
+  }
+  function grad(c, a, b) {
+    const g = c.createRadialGradient(-RB * 0.25, -RB * 0.3, 2, 0, 0, RB * 1.1);
+    g.addColorStop(0, a); g.addColorStop(1, b); return g;
+  }
+  function makeSprites() {
+    sprites.you = sprite(RB, (c) => {
+      c.fillStyle = "rgba(0,0,0,0.3)"; c.beginPath(); c.arc(4, 6, RB, 0, 7); c.fill();
+      c.fillStyle = grad(c, "#ffe27a", "#f2c230"); c.beginPath(); c.arc(0, 0, RB - 2.5, 0, 7); c.fill();
+      c.strokeStyle = "#1f4fa3"; c.lineWidth = 5; c.stroke();
+      c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 10, 0, 7); c.stroke();
+    });
+    sprites.cpu = sprite(RB, (c) => {
+      c.fillStyle = "rgba(0,0,0,0.3)"; c.beginPath(); c.arc(4, 6, RB, 0, 7); c.fill();
+      c.fillStyle = grad(c, "#4a7fd6", "#163a7a"); c.beginPath(); c.arc(0, 0, RB - 1.5, 0, 7); c.fill();
+      c.strokeStyle = "#fff"; c.lineWidth = 3; c.stroke();
+      c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 10, 0, 7); c.stroke();
+    });
+    sprites.ball = sprite(RBALL, (c) => {
+      c.fillStyle = "rgba(0,0,0,0.3)"; c.beginPath(); c.arc(2, 3, RBALL, 0, 7); c.fill();
+      c.fillStyle = "#f4f1e8"; c.beginPath(); c.arc(0, 0, RBALL - 0.75, 0, 7); c.fill();
+      c.strokeStyle = "#111"; c.lineWidth = 1.5; c.stroke();
+    });
+  }
+
+  // ---------- world ----------
+  const BASE = [[300, 392], [420, 240], [420, 544], [530, 320], [530, 464]];
+  function setup(kicker) {
+    bodies = [{ x: CX, y: CY, vx: 0, vy: 0, r: RBALL, m: MBALL, team: "ball" }];
+    for (const t of ["you", "cpu"]) {
+      BASE.forEach(([x, y], i) => {
+        let px = t === "you" ? x : 1280 - x, py = y;
+        if (t === kicker && i === 4) { px = t === "you" ? CX - 34 : CX + 34; py = CY + 4; }
+        bodies.push({ x: px, y: py, vx: 0, vy: 0, r: RB, m: MB, team: t });
+      });
+    }
+    keepers = [{ x: 166, y: CY, team: "you" }, { x: 1114, y: CY, team: "cpu", tx: 1114, ty: CY }];
+    kDrag = null;
+    turn = kicker; aim = null;
+  }
+  const KX = { you: [GL + KW0(), GL + 54 - KW0()], cpu: [GR - 54 + KW0(), GR - KW0()] }, KYR = [322 + 22, 462 - 22];
+  function KW0() { return 10; }
+  function clampKeeper(k) {
+    const r = KX[k.team];
+    k.x = Math.max(r[0], Math.min(r[1], k.x));
+    k.y = Math.max(KYR[0], Math.min(KYR[1], k.y));
+  }
+  function keeperPush(k) {
+    for (const b of bodies) {
+      const qx = Math.max(k.x - KW, Math.min(k.x + KW, b.x)), qy = Math.max(k.y - KH, Math.min(k.y + KH, b.y));
+      const dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
+      if (d < b.r && d > 0) { b.x = qx + dx / d * b.r; b.y = qy + dy / d * b.r; }
+    }
+  }
+  function cpuKeeperPlan() {
+    const k = keepers[1], ball = bodies[0], L = level;
+    const err = [70, 40, 18, 6][L] * (Math.random() * 2 - 1);
+    k.tx = 1114; k.ty = CY + (ball.y - CY) * (0.35 + 0.15 * L) + err;
+  }
+  const KW = 10, KH = 22, POSTS = [[GL, GY0], [GL, GY1], [GR, GY0], [GR, GY1]];
+
+  function stepWorld(B, K, dt) {
+    for (const b of B) {
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > 0) {
+        const dec = (b.team === "ball" ? FRBALL : FRB) * dt, ns = Math.max(0, sp - dec) * Math.exp(-0.15 * dt);
+        b.vx *= ns / sp; b.vy *= ns / sp;
+        if (ns < 2) { b.vx = 0; b.vy = 0; }
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+    }
+    const ball = B[0];
+    for (let i = 0; i < B.length; i++) {
+      const a = B[i];
+      for (let j = i + 1; j < B.length; j++) {
+        const b = B[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = rr - d, tm = a.m + b.m;
+        a.x -= nx * ov * b.m / tm; a.y -= ny * ov * b.m / tm;
+        b.x += nx * ov * a.m / tm; b.y += ny * ov * a.m / tm;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn < 0) {
+          const jj = -(1 + 0.88) * vn / (1 / a.m + 1 / b.m);
+          a.vx -= jj / a.m * nx; a.vy -= jj / a.m * ny;
+          b.vx += jj / b.m * nx; b.vy += jj / b.m * ny;
+        }
+      }
+      for (const k of K) {
+        const qx = Math.max(k.x - KW, Math.min(k.x + KW, a.x)), qy = Math.max(k.y - KH, Math.min(k.y + KH, a.y));
+        const dx = a.x - qx, dy = a.y - qy, d2 = dx * dx + dy * dy;
+        if (d2 < a.r * a.r && d2 > 0) {
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+          a.x = qx + nx * a.r; a.y = qy + ny * a.r;
+          const vn = a.vx * nx + a.vy * ny;
+          if (vn < 0) { a.vx -= 1.8 * vn * nx; a.vy -= 1.8 * vn * ny; }
+        }
+      }
+      for (const [px, py] of POSTS) {
+        const dx = a.x - px, dy = a.y - py, d2 = dx * dx + dy * dy, rr = a.r + 4;
+        if (d2 < rr * rr && d2 > 0) {
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+          a.x = px + nx * rr; a.y = py + ny * rr;
+          const vn = a.vx * nx + a.vy * ny;
+          if (vn < 0) { a.vx -= 1.8 * vn * nx; a.vy -= 1.8 * vn * ny; }
+        }
+      }
+      if (a.x < FX0 + a.r) { a.x = FX0 + a.r; a.vx = Math.abs(a.vx) * 0.7; }
+      if (a.x > FX1 - a.r) { a.x = FX1 - a.r; a.vx = -Math.abs(a.vx) * 0.7; }
+      if (a.y < FY0 + a.r) { a.y = FY0 + a.r; a.vy = Math.abs(a.vy) * 0.7; }
+      if (a.y > FY1 - a.r) { a.y = FY1 - a.r; a.vy = -Math.abs(a.vy) * 0.7; }
+    }
+    if (ball.y > GY0 && ball.y < GY1) {
+      if (ball.x < GL - RBALL) return "cpu";
+      if (ball.x > GR + RBALL) return "you";
+    }
+    return null;
+  }
+  const moving = (B) => B.some((b) => b.vx !== 0 || b.vy !== 0);
+
+  // ---------- CPU ----------
+  function startThink() {
+    const L = LEVELS[level], ball = bodies[0], mine = [];
+    bodies.forEach((b, i) => { if (b.team === "cpu") mine.push(i); });
+    const cands = [];
+    for (let n = 0; n < L.cands; n++) {
+      const i = mine[n % mine.length], b = bodies[i];
+      const tx = GL - 30, ty = GY0 + 8 + Math.random() * (GY1 - GY0 - 16);
+      const dx = ball.x - tx, dy = ball.y - ty, dl = Math.hypot(dx, dy);
+      const cx = ball.x + dx / dl * (RB + RBALL) * (0.6 + Math.random() * 0.4), cy = ball.y + dy / dl * (RB + RBALL) * (0.6 + Math.random() * 0.4);
+      let ang = Math.atan2(cy - b.y, cx - b.x) + (Math.random() - 0.5) * (n < mine.length * 3 ? 0.05 : 0.8);
+      const pw = VMAX * (0.45 + Math.random() * 0.55);
+      cands.push({ i, ang, pw });
+    }
+    think = { cands, k: 0, best: null, bestScore: -Infinity };
+  }
+  function evalCand(c) {
+    const B = bodies.map((b) => ({ ...b })), K = keepers.map((k) => ({ ...k }));
+    B[c.i].vx = Math.cos(c.ang) * c.pw; B[c.i].vy = Math.sin(c.ang) * c.pw;
+    const b0 = B[0].x;
+    let res = null;
+    for (let s = 0; s < 360 && moving(B); s++) {
+      res = stepWorld(B, K, 1 / 90);
+      if (res) break;
+    }
+    const ball = B[0];
+    if (res === "cpu") return 2000;
+    if (res === "you") return -3000;
+    let sc = (b0 - ball.x) * 1.0 - Math.abs(ball.y - CY) * 0.3;
+    if (Math.abs(B[0].vx) + Math.abs(B[0].vy) === 0 && b0 === ball.x) sc -= 200;
+    for (const b of B) if (b.team === "you") {
+      const d = Math.hypot(b.x - ball.x, b.y - ball.y);
+      if (d < 120 && b.x < ball.x) sc -= (120 - d) * 1.5;
+    }
+    if (ball.x > 1000) sc -= (ball.x - 1000) * 3;
+    return sc;
+  }
+  function thinkSome() {
+    const t0 = performance.now();
+    while (think.k < think.cands.length && performance.now() - t0 < 5) {
+      const c = think.cands[think.k++], s = evalCand(c);
+      if (s > think.bestScore) { think.bestScore = s; think.best = c; }
+    }
+    if (think.k >= think.cands.length && thinkDelay <= 0) {
+      const L = LEVELS[level], c = think.best;
+      think = null;
+      const ang = c.ang + (Math.random() - 0.5) * 2 * L.noise;
+      const pw = Math.min(VMAX, c.pw * (1 + (Math.random() - 0.5) * 2 * L.pnoise));
+      flick(c.i, ang, pw);
+    }
+  }
+
+  // ---------- flow ----------
+  function flick(i, ang, pw) {
+    bodies[i].vx = Math.cos(ang) * pw; bodies[i].vy = Math.sin(ang) * pw;
+    mode = "moving"; aim = null; hover = -1;
+    updateHud();
+  }
+  function fmt(t) { const s = Math.max(0, Math.ceil(t)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+  function updateHud() {
+    $("sc").textContent = `${score.you} – ${score.cpu}`;
+    $("clock").textContent = `${half === 1 ? "1st" : "2nd"} · ${fmt(clock)}`;
+    $("turn").textContent = mode === "moving" ? "…" : turn === "you" ? "YOUR MOVE" : "CPU";
+    $("lvl").textContent = "CPU · " + LEVELS[level].name.toUpperCase();
+  }
+  function banner(html, t, then) {
+    const b = $("banner"); b.innerHTML = html; b.classList.remove("hide");
+    bannerT = t; after = then; mode = "banner";
+  }
+  function startMatch() {
+    score = { you: 0, cpu: 0 }; half = 1; clock = LENGTHS[lenIdx] * 60; kickFirst = "you";
+    setup("you"); mode = "play";
+    $("menu").classList.add("hide"); $("titlebar").classList.add("hide");
+    $("score").classList.remove("hide"); $("right").classList.remove("hide");
+    updateHud(); beginTurn();
+  }
+  function beginTurn() {
+    mode = "play"; updateHud();
+    if (turn === "you") cpuKeeperPlan();
+    if (turn === "cpu") { startThink(); thinkDelay = 1.0; }
+  }
+  function endOfMotion() {
+    if (clock <= 0) return timeUp();
+    turn = turn === "you" ? "cpu" : "you";
+    beginTurn();
+  }
+  function timeUp() {
+    if (half === 1) {
+      banner('<span class="big">HALF-TIME</span>', 1.6, () => { half = 2; clock = LENGTHS[lenIdx] * 60; setup(kickFirst === "you" ? "cpu" : "you"); beginTurn(); });
+    } else {
+      const r = score.you > score.cpu ? "YOU WIN" : score.you < score.cpu ? "CPU WINS" : "DRAW";
+      $("banner").innerHTML = `<span class="big">${r}</span><span class="small">${score.you} – ${score.cpu}</span><button type="button" id="again">Rematch</button><button type="button" id="back">Menu</button>`;
+      $("banner").classList.remove("hide");
+      mode = "over"; $("turn").textContent = "FULL TIME";
+      $("again").onclick = () => { $("banner").classList.add("hide"); startMatch(); };
+      $("back").onclick = () => { $("banner").classList.add("hide"); toMenu(); };
+    }
+  }
+  function goal(who) {
+    score[who]++; updateHud();
+    banner(`<span class="big">GOAL</span><span class="small">${score.you} – ${score.cpu}</span>`, 1.6, () => {
+      if (clock <= 0) return timeUp();
+      setup(who === "you" ? "cpu" : "you"); beginTurn();
+    });
+  }
+  function toMenu() {
+    mode = "menu"; think = null; setup("you");
+    $("menu").classList.remove("hide"); $("titlebar").classList.remove("hide");
+    $("score").classList.add("hide"); $("right").classList.add("hide"); $("banner").classList.add("hide");
+    buildMenu();
+  }
+  $("quit").addEventListener("click", toMenu);
+
+  // ---------- menu (discs on the pitch) ----------
+  function buildMenu() {
+    const m = $("menu");
+    let h = '<div class="label" style="left: 190px; top: 170px">CPU</div><div class="label" style="left: 290px; top: 470px">MATCH</div>';
+    LEVELS.forEach((L, i) => {
+      const x = 340 + i * 200, on = i === level;
+      h += `<button type="button" class="disc" data-l="${i}" aria-label="${L.name}" style="left: ${x - 44}px; top: 218px; width: 88px; height: 88px; background: ${on ? "radial-gradient(circle at 40% 35%, #ffe27a, #f2c230)" : "radial-gradient(circle at 40% 35%, #fff, #d6d6d6)"}; border: 7px solid #1f4fa3; box-shadow: 4px 6px 0 rgba(0,0,0,0.3)"></button>`;
+      h += `<div class="discname${on ? " on" : ""}" style="left: ${x - 80}px; top: 318px; width: 160px">${L.name}</div>`;
+    });
+    LENGTHS.forEach((n, i) => {
+      const x = 440 + i * 200, on = i === lenIdx;
+      h += `<button type="button" class="disc" data-n="${i}" aria-label="2 × ${n} min" style="left: ${x - 30}px; top: 518px; width: 60px; height: 60px; background: radial-gradient(circle at 40% 35%, #4a7fd6, #163a7a); border: ${on ? 5 : 3}px solid ${on ? "#f2c230" : "#fff"}; box-shadow: 3px 5px 0 rgba(0,0,0,0.3)"></button>`;
+      h += `<div class="discname" style="left: ${x - 60}px; top: 586px; width: 120px; font-size: 14px">2 × ${n} min</div>`;
+    });
+    h += '<button type="button" id="kick">Kick off</button>';
+    m.innerHTML = h;
+    m.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { level = +b.dataset.l; buildMenu(); });
+    m.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => { lenIdx = +b.dataset.n; buildMenu(); });
+    $("kick").onclick = startMatch;
+  }
+
+  // ---------- input ----------
+  function toWorld(e) {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * 1280, (e.clientY - r.top) / r.height * 720];
+  }
+  function pick(x, y) {
+    for (let i = 1; i < bodies.length; i++) {
+      const b = bodies[i];
+      if (b.team === "you" && Math.hypot(b.x - x, b.y - y) < RB + 4) return i;
+    }
+    return -1;
+  }
+  const canAim = () => mode === "play" && turn === "you";
+  const onKeeper = (x, y) => { const k = keepers[0]; return Math.abs(x - k.x) < KW + 8 && Math.abs(y - k.y) < KH + 8; };
+  cv.addEventListener("pointerdown", (e) => {
+    const [x0, y0] = toWorld(e);
+    if (mode === "play" && onKeeper(x0, y0)) {
+      cv.setPointerCapture(e.pointerId);
+      kDrag = { dx: keepers[0].x - x0, dy: keepers[0].y - y0 };
+      return;
+    }
+    if (!canAim()) return;
+    const [x, y] = [x0, y0], i = pick(x, y);
+    if (i < 0) return;
+    cv.setPointerCapture(e.pointerId);
+    aim = { i, x, y };
+  });
+  cv.addEventListener("pointermove", (e) => {
+    const [x, y] = toWorld(e);
+    if (kDrag) {
+      if (mode !== "play") { kDrag = null; return; }
+      const k = keepers[0]; k.x = x + kDrag.dx; k.y = y + kDrag.dy; clampKeeper(k); keeperPush(k);
+      return;
+    }
+    if (aim) { aim.x = x; aim.y = y; return; }
+    hover = canAim() ? pick(x, y) : -1;
+    cv.style.cursor = hover >= 0 || (mode === "play" && onKeeper(x, y)) ? "grab" : "default";
+  });
+  cv.addEventListener("pointerup", () => {
+    if (kDrag) { kDrag = null; return; }
+    if (!aim) return;
+    const b = bodies[aim.i], dx = b.x - aim.x, dy = b.y - aim.y, d = Math.hypot(dx, dy);
+    if (d < 8) { aim = null; return; }
+    flick(aim.i, Math.atan2(dy, dx), VMAX * Math.min(d, DRAG) / DRAG);
+  });
+
+  // ---------- render ----------
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(stat, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (const k of keepers) {
+      ctx.fillStyle = k.team === "you" ? "#f2c230" : "#1f4fa3";
+      ctx.strokeStyle = k.team === "you" ? "#1f4fa3" : "#fff"; ctx.lineWidth = 3;
+      ctx.fillRect(k.x - KW, k.y - KH, KW * 2, KH * 2); ctx.strokeRect(k.x - KW, k.y - KH, KW * 2, KH * 2);
+    }
+    if (mode === "menu") return;
+    if (aim) {
+      const b = bodies[aim.i], dx = b.x - aim.x, dy = b.y - aim.y, d = Math.min(Math.hypot(dx, dy), DRAG);
+      if (d > 2) {
+        const ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy), L = 60 + d * 2;
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + ux * L, b.y + uy * L); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, 32, 0, 7); ctx.stroke();
+        const a0 = Math.atan2(uy, ux) - Math.PI;
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(b.x, b.y, 32, a0, a0 + (d / DRAG) * Math.PI * 2); ctx.stroke();
+      }
+    } else if (hover >= 0) {
+      const b = bodies[hover];
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, 32, 0, 7); ctx.stroke();
+    }
+    for (let i = 1; i < bodies.length; i++) {
+      const b = bodies[i], s = sprites[b.team];
+      ctx.drawImage(s.c, b.x - s.off, b.y - s.off, s.off * 2, s.off * 2);
+    }
+    const ball = bodies[0], s = sprites.ball;
+    ctx.drawImage(s.c, ball.x - s.off, ball.y - s.off, s.off * 2, s.off * 2);
+  }
+
+  // ---------- loop ----------
+  const perf = { n: 0, work: 0, worst: 0 };
+  let last = performance.now(), acc = 0, scale = 1, lastClock = "";
+  function frame(t) {
+    const w0 = performance.now();
+    let dt = Math.max(0, Math.min((t - last) / 1000, 0.05)) * scale;
+    last = t;
+    if (mode === "play" || mode === "moving") { clock -= dt; if (clock < 0) clock = 0; }
+    if (mode === "moving") {
+      acc += dt;
+      while (acc >= 1 / 240) {
+        acc -= 1 / 240;
+        const g = stepWorld(bodies, keepers, 1 / 240);
+        if (g) { acc = 0; goal(g); break; }
+      }
+      if (mode === "moving" && !moving(bodies)) endOfMotion();
+    }
+    if (mode === "play") {
+      const k = keepers[1], mv = 260 * dt, dx = k.tx - k.x, dy = k.ty - k.y, d = Math.hypot(dx, dy);
+      if (d > 0.5) { const f = Math.min(1, mv / d); k.x += dx * f; k.y += dy * f; clampKeeper(k); keeperPush(k); }
+    }
+    if (mode === "play" && turn === "cpu" && think) {
+      thinkDelay -= dt;
+      thinkSome();
+    } else if (mode === "banner") {
+      bannerT -= dt;
+      if (bannerT <= 0) { $("banner").classList.add("hide"); const f = after; after = null; f(); }
+    }
+    if (mode === "play" || mode === "moving") {
+      const txt = `${half === 1 ? "1st" : "2nd"} · ${fmt(clock)}`;
+      if (txt !== lastClock) { lastClock = txt; $("clock").textContent = txt; }
+    }
+    draw();
+    const w = performance.now() - w0;
+    perf.n++; perf.work += w; if (perf.n > 30) perf.worst = Math.max(perf.worst, w);
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", fit);
+  fit();
+  toMenu();
+  window.__fb = { perf, get bodies() { return bodies; }, get mode() { return mode; }, get turn() { return turn; }, score: () => score,
+    keepers: () => keepers, flick, setScale: (s) => { scale = s; }, startMatch, setLevel: (l) => { level = l; } };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
