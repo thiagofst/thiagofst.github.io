@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os Lusíadas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#16110c;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:clamp(80px,16vh,130px)}
+#cap{position:absolute;left:0;top:calc(100% + 10px);width:100%;text-align:center;color:#f6efdc;font:500 clamp(17px,2.8vh,26px)/1.45 'EB Garamond',Georgia,serif;letter-spacing:.01em;text-shadow:0 1px 0 #000;pointer-events:none;transition:opacity .5s;opacity:0;padding:0 6%;box-sizing:border-box;max-width:100%}
+#wrap{container-type:inline-size;position:relative;width:min(100vw,calc((100vh - clamp(80px,16vh,130px))*1.6));height:calc(min(100vw,calc((100vh - clamp(80px,16vh,130px))*1.6))*.625);font-family:'EB Garamond',Georgia,serif}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#hud span:empty{display:none}
+#hud{position:absolute;left:4.1%;top:7.1%;transform:translateY(-50%);color:#f6efdc;font:600 1.3cqw/1 Cinzel,Georgia,serif;letter-spacing:.1em;display:flex;gap:2.2em;pointer-events:none;z-index:4}
+#veil{position:absolute;inset:0;background:rgba(13,7,5,.55);display:none}
+#box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,860px);background:#efe2c0;color:#2a1a10;border:4px solid #2a1a10;outline:2px solid #f6efdc;outline-offset:-10px;padding:34px 38px 26px;display:none;font-size:clamp(13px,1.9vw,20px);line-height:1.42;box-shadow:0 0 0 3px #2a1a10}
+#box:before,#box:after{content:"";position:absolute;left:14px;right:14px;height:16px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='16'><path d='M0 8 Q7.5 2 15 8 T30 8' fill='none' stroke='%238a2a1a' stroke-width='1.6'/><path d='M0 8 Q7.5 14 15 8 T30 8' fill='none' stroke='%23c8962c' stroke-width='1'/></svg>") repeat-x}
+#ban{position:absolute;left:50%;top:6.5%;transform:translateX(-50%);padding:.7em 2.4em .8em;background:rgba(23,16,12,.82);border:2px solid #f6efdc;outline:2px solid #2a1a10;text-align:center;color:#f6efdc;pointer-events:none;opacity:0;transition:opacity .8s;z-index:5;white-space:nowrap}
+#ban b{display:block;font:700 clamp(18px,3.6vw,40px) Cinzel,Georgia,serif;letter-spacing:.3em;padding-left:.3em}
+#ban i{display:block;margin-top:.5em;font:italic clamp(11px,1.5vw,17px) 'EB Garamond',Georgia,serif;letter-spacing:.08em}
+#ban u{display:none}
+#hint{position:absolute;right:4.4%;top:5.2%;color:#f6efdc;opacity:.55;font:600 clamp(8px,1vw,11px) Cinzel,Georgia,serif;letter-spacing:.14em;pointer-events:none}
+#box.menu{top:auto;bottom:4%;transform:translateX(-50%);width:min(88%,600px);padding:20px 26px 18px}
+#box.menu:before,#box.menu:after{display:none}
+#box.menu .in{padding:0}
+#box.menu .b{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+#box.menu button{padding:.7em .6em}
+#box.lst .b{display:grid;grid-template-columns:1fr 1fr;gap:.45em}
+#box.lst button{text-align:left;padding:.4em .8em;font-size:.74em}
+#box.lst{max-height:92vh;overflow-y:auto}
+#box h3.hd{display:flex;justify-content:space-between;align-items:center}
+#box h3 button.arw{font:700 1.1em Cinzel,Georgia,serif;line-height:1;padding:.2em .8em;margin:-.15em 0 -.05em;background:#2a1a10;color:#f6efdc;letter-spacing:0}
+#box.lst button.lk{background:#3a2a1e;color:#a89070;opacity:.7}
+#box button:focus,#box button:focus-visible{outline:2px solid #f6efdc;outline-offset:2px;background:#8a2a1a}
+#box.chars{width:min(88%,940px);padding:26px 30px 20px}
+#box.chars:before,#box.chars:after{display:none}
+#box .cw{display:flex;gap:22px;align-items:stretch}
+#box .cl{flex:none;width:31%;max-height:clamp(260px,62vh,500px);overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:#2a1a10 #efe2c0}
+#box .cl button{display:block;width:100%;text-align:left;margin:0 0 4px;padding:.45em .8em}
+#box .cl button.on,#box .cl button:focus{background:#8a2a1a}
+#box .cs{flex:1;min-width:0}
+#box .cs canvas.art{height:clamp(150px,33vh,300px);width:auto;aspect-ratio:7/5;max-width:100%;display:block;margin:0 auto 12px}
+#box .cs em{display:block;margin:-.2em 0 .6em;font-style:italic}
+#box .cs p{margin:0}
+#box button.close{margin-top:14px;float:right}
+#tm{position:absolute;left:0;right:0;bottom:5%;display:none;justify-content:center;gap:1.2em}
+#tm button{background:#2a1a10;border:0;color:#f6efdc;font:600 clamp(10px,1.3vw,15px) Cinzel,Georgia,serif;letter-spacing:.2em;cursor:pointer;padding:.65em 1.4em;opacity:.92}
+#tm .lg{display:flex;gap:0;margin-left:1.2em}#tm .lg button{padding:.65em 1em;letter-spacing:.12em;opacity:.6}#tm .lg button.on{opacity:1;background:#8a2a1a}
+#tm button:hover,#tm button:focus{opacity:1;outline:2px solid #f6efdc;outline-offset:-5px;background:#8a2a1a}
+#box:before{top:12px}#box:after{bottom:12px}
+#box .in{display:flex;gap:26px;align-items:flex-start;padding:10px 0}
+#box canvas.art{flex:none;width:34%;aspect-ratio:7/5;border:3px solid #2a1a10;outline:2px solid #f6efdc;outline-offset:-7px;background:#efe2c0}
+#box .tx{flex:1}
+#box h3{margin:0 0 .5em;font:700 1.12em Cinzel,Georgia,serif;letter-spacing:.14em;color:#2a1a10;border-bottom:2px solid #2a1a10;padding-bottom:.35em}
+#box p{margin:0 0 1em;white-space:pre-line}
+#box .b{display:flex;gap:.8em;flex-wrap:wrap}
+#box button{background:#2a1a10;color:#f6efdc;border:0;padding:.55em 1.2em;font:600 .82em Cinzel,Georgia,serif;letter-spacing:.1em;cursor:pointer}
+#box button:hover{background:#8a2a1a}
+#box button.lk{opacity:.38;cursor:default;background:#2a1a10}
+#cap .k{display:inline-block;font:600 .6em Cinzel,Georgia,serif;letter-spacing:.08em;border:1.5px solid #f6efdc;border-radius:3px;padding:.18em .55em .12em;margin-left:.45em;vertical-align:.18em}
+#cap .w{font-size:.78em;opacity:.8;margin-left:.7em}
+#hud span:not(:empty){background:rgba(42,26,16,.8);padding:.4em .7em} /*HUDFIX*/
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas><div id="hud"><span id="h1"></span><span id="h2"></span></div><div id="ban"></div><div id="hint"></div><div id="cap"></div><div id="tm"></div><div id="veil"></div><div id="box"></div></div>
+<script>
+(()=>{
+/* ===== OS LUSÍADAS: a Portuguese sea chart of the sixteenth century ===== */
+const GAME={key:'lusiadas',lang:'pt',wipe:'#16110c',bg0:'mar',SCENES:{},
+  C:{bg:'#efe2c0',bg2:'#e2d0a4',ink:'#2a1a10',cream:'#f6efdc',red:'#8a2a1a',pale:'#f6efdc',gold:'#c8962c',blue:'#2a4a8a'},
+  FSTY:{line:'#3a2414',ow:.5,detail:'rgba(58,36,20,.5)',fold:'rgba(58,36,20,.38)',skin:'#efd2b2',gold:'#c8962c',cheek:'#d9907a'},
+  UI:{'Continue':'Continuar','Chapters':'Capítulos','Characters':'Personagens','About':'Sobre','CHAPTERS':'CAPÍTULOS','STORY SO FAR':'A HISTÓRIA ATÉ AQUI',
+    'Nothing has been told yet.':'Ainda nada foi contado.','Back':'Voltar','Earlier':'Anterior','Later':'Seguinte','ABOUT':'SOBRE','PAUSED':'PAUSA','Resume':'Continuar',
+    'Story so far':'A história até aqui','Title':'Início','Close':'Fechar','Walk on':'Siga','Hold on':'Aguente','Tap quickly':'Toque depressa',
+    'Press as the ring closes':'Aperte quando o anel se fechar','Space':'Espaço','Click':'Clique','Hold':'Segure','Mouse':'Mouse','Missed.':'Falhou.','Struck!':'Atingido!',
+    'Too slow.':'Devagar demais.','Keep the raft level':'Mantenha a nau direita','The raft lurches!':'A nau aderna!','Too far!':'Longe demais!'}
+};
+/* a chart's border: gold, a red rule, a scale of alternating bars */
+GAME.frame=function(f){
+  f.fillStyle='#2a1a10';f.fillRect(0,0,W,26);f.fillRect(0,H-26,W,26);f.fillRect(0,0,26,H);f.fillRect(W-26,0,26,H);
+  f.fillStyle='#efe2c0';f.fillRect(6,6,W-12,14);f.fillRect(6,H-20,W-12,14);f.fillRect(6,6,14,H-12);f.fillRect(W-20,6,14,H-12);
+  for(let x=20,i=0;x<W-20;x+=24,i++){f.fillStyle=i%2?'#2a1a10':'#efe2c0';f.fillRect(x,9,24,8);f.fillRect(x,H-17,24,8);}
+  for(let y=20,i=0;y<H-20;y+=24,i++){f.fillStyle=i%2?'#2a1a10':'#efe2c0';f.fillRect(9,y,8,24);f.fillRect(W-17,y,8,24);}
+  f.strokeStyle='#c8962c';f.lineWidth=2.4;f.strokeRect(23,23,W-46,H-46);f.strokeStyle='#8a2a1a';f.lineWidth=1.2;f.strokeRect(4,4,W-8,H-8);
+  for(const [x,y] of [[13,13],[W-13,13],[13,H-13],[W-13,H-13]]){f.fillStyle='#8a2a1a';f.beginPath();f.arc(x,y,7,0,7);f.fill();f.fillStyle='#c8962c';f.beginPath();f.arc(x,y,3.4,0,7);f.fill();}
+};
+GAME.paper=function(x){for(let i=0;i<1300;i++){const px=(i*733)%W,py=(i*389)%H,r=((i*17)%5)*.7+.6;x.globalAlpha=.05;x.fillStyle=i%2?'#6a4a20':'#fffaf0';x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+  x.globalAlpha=1;const gr=x.createRadialGradient(W*.5,H*.45,160,W*.5,H*.45,640);gr.addColorStop(0,'rgba(140,90,30,0)');gr.addColorStop(1,'rgba(140,90,30,.2)');x.fillStyle=gr;x.fillRect(0,0,W,H);};
+
+const W=960,H=600;
+const C=GAME.C;
+const cv=document.getElementById('c');let g=cv.getContext('2d');const g0=g;
+const boxEl=document.getElementById('box');
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+let TY=null,TYPE=false;const LOG=[];
+let paused=false,scene=null,last=0,time=0,toastMsg='',toastT=0;
+const S={};
+function fit(){const dpr=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
+addEventListener('resize',fit);
+
+function reset(){S.ships=12;S.men=null;S.stage=0;S.seen=false;S.book='';S.sh=false;S.idx=0;hudUpdate();}
+function hudUpdate(){document.getElementById('h1').textContent=S.sh?tr('SHIPS ')+S.ships:'';document.getElementById('h2').textContent=tr(S.book);}
+function toast(m,s){toastMsg=m;toastT=s||2.4;}
+/* one line under the picture: what to do, then the keys */
+let HINT=null;
+const KS={tap:['Space','Click'],hold:['~Hold','Space','Click'],move:['A','D','Click'],steer:['A','D'],aim:['Mouse','Click'],drag:['~Hold','Click'],enter:['Click','Enter'],duck:['S','Space','Click']};
+function hint(t,k,suf){HINT=[t,k||[],suf||''];}
+function drawHint(){
+  const ce=document.getElementById('cap'),h=(!paused&&HINT)?HINT:null,key=h?LANG+'|'+h[0]+h[2]+'|'+h[1].join():'';
+  if(ce.dataset.t===key)return;ce.dataset.t=key;ce.textContent='';
+  if(!h){ce.style.opacity=0;return;}
+  ce.append(document.createTextNode(tr(h[0])+h[2]));
+  h[1].forEach(k=>{const sp=document.createElement('span');if(k[0]==='~'){sp.className='w';sp.textContent=tr(k.slice(1));}else{sp.className='k';sp.textContent=tr(k);}ce.append(sp);});
+  ce.style.opacity=1;
+}
+function artKey(t){return null;}
+function vignette(cvs,key){const x=cvs.getContext('2d');cvs.width=560;cvs.height=400;const save=g;g=x;g.setTransform(1,0,0,1,0,0);try{GAME.vignette(key);}finally{g.restore&&0;g=save;}}
+function say(title,text,btns,ARTSPEC0){
+  const ARTSPEC=ARTSPEC0;
+  paused=true;boxEl.innerHTML='';title=tr(title);text=tr(text);btns=btns.map(b=>[tr(b[0]),b[1],b[2]]);
+  const veil=document.getElementById('veil');veil.style.display='block';
+  const menu=ARTSPEC0==='menu',none=ARTSPEC0==='none'||menu,lst=ARTSPEC0==='list';
+  boxEl.className=menu?'menu':lst?'lst':'';if(menu&&!title)veil.style.display='none';delete boxEl.dataset.pause;
+  const h=document.createElement('h3');h.textContent=title;if(!title)h.style.display='none';
+  const p=document.createElement('p');p.textContent=text;if(!text)p.style.display='none';
+  boxEl.style.zoom=SET.big?1.2:1;TY=null;
+  if(TYPE){TYPE=false;
+    const hk=title+'|'+text.length+'|'+text.slice(0,24);
+    if(!LOG.length||LOG[LOG.length-1][2]!==hk){LOG.push([title,text,hk]);if(LOG.length>60)LOG.shift();}
+    if(SET.type&&!seenHas(hk)){
+      let n=0;p.textContent='';
+      const iv=setInterval(()=>{n=Math.min(text.length,n+2);p.textContent=text.slice(0,n);if(n>=text.length)fin();},16);
+      const fin=()=>{clearInterval(iv);p.textContent=text;if(TY&&TY.iv===iv)TY=null;};
+      TY={iv,finish:fin};
+    }
+    seenAdd(hk);
+  }
+  const b=document.createElement('div');b.className='b';
+  btns.forEach(([l,f,lk],i)=>{const x=document.createElement('button');x.textContent=(btns.length>1?(i+1)+'. ':'')+l;if(lk){x.disabled=true;x.className='lk';}x.onclick=()=>{if(TY){TY.finish();return;}sfx('ui');boxEl.style.display='none';veil.style.display='none';paused=false;if(f)f();};b.appendChild(x);});
+  const tx=document.createElement('div');tx.className='tx';tx.append(h,p,b);
+  const inn=document.createElement('div');inn.className='in';
+  const art=document.createElement('canvas');art.className='art';
+  inn.append(art,tx);boxEl.append(inn);boxEl.style.display='block';
+  if(none||lst)art.style.display='none';else vignette(art,ARTSPEC||artKey(title));
+  const f0=b.querySelector('button');if(f0)f0.focus({preventScroll:true});
+}
+/* a chain of story cards, each with a Continue button */
+function story(cards,done){
+  let i=0;const next=()=>{if(i>=cards.length){if(done)done();return;}const c=cards[i++];TYPE=true;say(c[0],c[1],[['Continue',next]],c[2]);};next();
+}
+
+const keys={};
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k.startsWith('arrow')||k===' ')e.preventDefault();
+  if(k==='escape'){if(paused){if(boxEl.className==='chars')boxEl.querySelector('button.close').click();else if(boxEl.dataset.pause){boxEl.querySelector('button').click();}}else if(inPlay())openPause();return;}
+  if(paused){
+    if(k==='enter'||k===' ')e.preventDefault();
+    const bs=[...boxEl.querySelectorAll('button:not(:disabled)')];
+    if(TY&&(k==='enter'||k===' '||/^[1-9]$/.test(k))){TY.finish();return;}
+    const cur=bs.indexOf(document.activeElement),grid=boxEl.classList.contains('menu')||boxEl.classList.contains('lst');
+    const mv=d=>{if(!bs.length)return;const n=cur<0?0:Math.max(0,Math.min(bs.length-1,cur+d));bs[n].focus();};
+    if(k==='arrowdown'){mv(grid?2:1);return;}if(k==='arrowup'){mv(grid?-2:-1);return;}if(k==='arrowright'){mv(1);return;}if(k==='arrowleft'){mv(-1);return;}
+    if(k==='enter'||k===' '){e.preventDefault();if(cur>=0)bs[cur].click();else if(bs.length===1)bs[0].click();return;}
+    const i=parseInt(k,10)-1;if(bs[i])bs[i].click();return;}
+  keys[k]=true;if(scene&&scene.key)scene.key(k);
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+const ptr={x:0,y:0,down:false};
+function pos(e){const r=cv.getBoundingClientRect();ptr.x=(e.clientX-r.left)/r.width*W;ptr.y=(e.clientY-r.top)/r.height*H;}
+cv.addEventListener('pointerdown',e=>{pos(e);ptr.down=true;if(!paused&&scene&&scene.click)scene.click(ptr.x,ptr.y);});
+cv.addEventListener('pointermove',pos);
+addEventListener('pointerup',()=>{ptr.down=false;});
+
+/* frame: meander border, drawn once */
+/* frame, drawn once */
+const frameCv=document.createElement('canvas');frameCv.width=W*2;frameCv.height=H*2;{const f=frameCv.getContext('2d');f.scale(2,2);GAME.frame(f);}
+function txt(s,x,y,size,col,al){s=tr(s);g.font='600 '+size+'px Cinzel,Georgia,serif';g.fillStyle=col||C.cream;g.textAlign=al||'center';g.textBaseline='alphabetic';g.fillText(s,x,y);}
+function plate(s,x,y,size){s=tr(s);size=size||15;g.font='600 '+size+'px Cinzel,Georgia,serif';const w=g.measureText(s).width+26;g.fillStyle=C.ink;g.fillRect(x-w/2,y-size-2,w,size*1.8);g.fillStyle=C.cream;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(s,x,y+size*.12);}
+/* the clay ground of the pot: faint speckle and a little darkening towards the edges, laid under everything else */
+let CLAY=null;function clayTex(){if(CLAY)return CLAY;const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);GAME.paper(x);return CLAY=c;}
+function bgFill(col){g.fillStyle=col||C.bg;g.fillRect(0,0,W,H);g.drawImage(clayTex(),0,0,W,H);}
+function bar(x,y,w,v,col){g.fillStyle=C.ink;g.fillRect(x,y,w,12);g.fillStyle=col;g.fillRect(x+2,y+2,(w-4)*cl(v,0,1),8);g.strokeStyle=C.cream;g.lineWidth=1.2;g.strokeRect(x,y,w,12);}
+function mv(o,tx,ty,sp,dt){const d=Math.hypot(tx-o.x,ty-o.y);if(d>2){const k=Math.min(sp*dt,d)/d;o.x+=(tx-o.x)*k;o.y+=(ty-o.y)*k;}}
+function sea(t,amp,sy,al){
+  g.save();g.strokeStyle=C.ink;g.globalAlpha=al||.55;g.lineWidth=2;g.beginPath();
+  for(let r=0;r<12;r++){const y=((r*44+(sy||0))%528)+40;const off=(r%2)*24+Math.sin(t*.8+r)*6*amp;
+    for(let x=-48+off;x<W+24;x+=48){g.moveTo(x,y);g.quadraticCurveTo(x+12,y-8-2*amp,x+24,y);g.quadraticCurveTo(x+36,y+8+2*amp,x+48,y);}}
+  g.stroke();g.restore();
+}
+/* incised cream line helper */
+function inc(pts,w){g.save();g.strokeStyle=C.cream;g.lineWidth=w||1.1;g.globalAlpha=.9;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore();}
+function limb(x0,y0,a1,l1,a2,l2,w1,w2,c){
+  const x1=x0+Math.sin(a1)*l1,y1=y0+Math.cos(a1)*l1,x2=x1+Math.sin(a2)*l2,y2=y1+Math.cos(a2)*l2;
+  g.strokeStyle=c;g.lineWidth=w1;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+  g.lineWidth=w2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();return[x1,y1,x2,y2];
+}
+function tr(s){if(s==null)return s;return (GAME.UI&&GAME.UI[s]!==undefined)?GAME.UI[s]:s;}
+const LANG=GAME.lang;window.__miss=[];
+const FSTY=GAME.FSTY;
+const FIGM=(()=>{
+function curve(pts,closed){
+  const n=pts.length;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+  const m=closed?n:n-1;
+  for(let i=0;i<m;i++){
+    const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    const q0=closed||i>0?p0:p1,q3=closed||i<n-2?p3:p2;
+    g.bezierCurveTo(p1[0]+(p2[0]-q0[0])/6,p1[1]+(p2[1]-q0[1])/6,p2[0]-(q3[0]-p1[0])/6,p2[1]-(q3[1]-p1[1])/6,p2[0],p2[1]);
+  }
+  if(closed)g.closePath();
+}
+function iC(pts,w,col){curve(pts,false);g.strokeStyle=col||FSTY.detail;g.lineWidth=w||.42;g.lineCap='round';g.stroke();}
+const rec=(n,x,y)=>{const D=window.__FDBG;if(!D||!D.on)return;const m=g.getTransform();D.pts.push([n,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]);};
+const add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+
+/* ---------- limbs ---------- */
+const L1=22,L2=22;
+/* two-bone solve: knee always bends forward, never locks */
+function ik(hip,ank){const dx=ank[0]-hip[0],dy=ank[1]-hip[1],M=L1+L2-.05,r=Math.hypot(dx,dy),D=r<M-.6?r:M-.6+.6*Math.tanh((r-M+.6)/.6),base=Math.atan2(dx,dy),c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+D*D-L2*L2)/(2*L1*D))));
+  const a1=base+c,knee=[hip[0]+Math.sin(a1)*L1,hip[1]+Math.cos(a1)*L1];return[a1,Math.atan2(ank[0]-knee[0],ank[1]-knee[1])];}
+/* ---------- the walk ---------- */
+/* measured joint angles over one gait cycle (degrees; heel strike at 0%): hip flexion +, knee flexion +, ankle dorsiflexion +.
+   Key values from normal-gait tables (PMC555760, Table 3; Winter 1991, tabulated by UMN HMDL). */
+const KF={hip:[[0,25],[12,20],[30,3],[50,-10],[60,0],[72,18],[87,27],[100,25]],
+          knee:[[0,4],[15,18],[40,3],[60,38],[72,60],[87,25],[100,4]],
+          ank:[[0,0],[7,-8],[45,10],[62,-20],[72,-10],[87,0],[100,0]]};
+/* periodic Catmull-Rom through the keyframes */
+function curveAt(k,q){
+  const P=k.slice(0,-1),n=P.length,x=q*100;let i=0;while(i<n-1&&P[i+1][0]<=x)i++;
+  const p0=i>0?P[i-1]:[P[n-1][0]-100,P[n-1][1]],p1=P[i],p2=i+1<n?P[i+1]:[100,P[0][1]],p3=i+2<n?P[i+2]:(i+1<n?[100,P[0][1]]:[100+P[1][0],P[1][1]]);
+  const t=(x-p1[0])/((p2[0]-p1[0])||1),t2=t*t,t3=t2*t;
+  return .5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3);}
+const D2R=Math.PI/180,STANCE=.6,QREST=.12,QBACK=.5,RISE=.3,SETTLE=.32;
+const ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+function mk(a1,a2,pitch,ank){const c=Math.cos(pitch),s=Math.sin(pitch),r=(x,y)=>[ank[0]+x*c-y*s,ank[1]+x*s+y*c];return{a1,a2,pitch,ank,heel:r(-2.6,3.2),toe:r(10.6,3.2)};}
+function chord(kDeg){const k=kDeg*D2R;return Math.sqrt(L1*L1+L2*L2+2*L1*L2*Math.cos(k));}
+/* a walk built from one set of joint curves; women and men in long robes take the same walk with shorter steps */
+function buildGait(KF){
+  function legFK(q,xk){const h=curveAt(KF.hip,q)*D2R,k=(curveAt(KF.knee,q)+(xk||0))*D2R,a=curveAt(KF.ank,q)*D2R;
+    const a1=h,a2=h-k,knee=[Math.sin(a1)*L1,Math.cos(a1)*L1],ank=[knee[0]+Math.sin(a2)*L2,knee[1]+Math.cos(a2)*L2];
+    const up=a2+a,c=Math.cos(-up),s=Math.sin(-up),rot=(x,y)=>[ank[0]+x*c-y*s,ank[1]+x*s+y*c];
+    return{a1,a2,ank,pitch:-up,heel:rot(-2.6,3.2),toe:rot(10.6,3.2)};}
+  /* where the cycle puts the ankle at heel strike and at toe-off: the planted foot travels between them */
+  const HS=legFK(0),TO=legFK(STANCE),X0=HS.ank[0],X1=TO.ank[0],SPAN=X0-X1;
+  /* ankle of a planted foot: slides back at constant speed, rolls on the heel early and on the ball late */
+  function planted(q){const u=q/STANCE,x=X0-u*SPAN,p=legFK(((q%1)+1)%1).pitch,c=Math.cos(p),s=Math.sin(p);
+    const hy=-2.6*s+3.2*c,ty=10.6*s+3.2*c,heel=hy>=ty;
+    const dx=heel?-2.6+2.6*c+3.2*s:10.6-(10.6*c-3.2*s);
+    return{ank:[x+dx,-Math.max(hy,ty)],pitch:p};}
+  const S=SPAN/STANCE,TOE0=(()=>{const P=planted(STANCE),c=Math.cos(P.pitch),s=Math.sin(P.pitch);return P.ank[0]+10.6*c-3.2*s;})();
+  function wt(q){if(q<.5)return 1;if(q<STANCE)return 1-ss((q-.5)/(STANCE-.5));if(q>=.9)return ss((q-.9)/.1);return 0;}
+  function pose(ph){ph=((ph%1)+1)%1;const qs=[ph,(ph+.5)%1];
+    let sw=0,sh=0;const lims=[];
+    qs.forEach(q=>{const w=wt(q);if(w<=0)return;const qq=q>=.9?q-1:q,T=planted(qq).ank,c=chord(curveAt(KF.knee,((qq%1)+1)%1));
+      const h=T[1]-Math.sqrt(Math.max(0,c*c-T[0]*T[0]));sw+=w;sh+=w*h;
+      const R=L1+L2-.7;lims.push([T[1]-Math.sqrt(Math.max(0,R*R-T[0]*T[0])),w]);});
+    /* reach limits fade in with the weight, so nothing snaps when a foot lands */
+    let hy=sh/sw;for(const [l,w] of lims){const x=l-hy,k=.4,r=x>k?x:(x<-k?0:(x+k)*(x+k)/(4*k));hy+=r*w;}
+    const L=qs.map(q=>{
+      if(q<STANCE){const P=planted(q),A=[P.ank[0],P.ank[1]-hy],a=ik([0,0],A);return mk(a[0],a[1],P.pitch,A);}
+      const F=legFK(q);let a1=F.a1,a2=F.a2,pt=F.pitch;
+      const bo=1-ss((q-STANCE)/.1);if(bo>0){const P=planted(q),A=[P.ank[0],P.ank[1]-hy],a=ik([0,0],A);a1+=(a[0]-a1)*bo;a2+=(a[1]-a2)*bo;pt+=(P.pitch-pt)*bo;}
+      const bi=ss((q-.86)/.14);if(bi>0){const P=planted(q-1),A=[P.ank[0],P.ank[1]-hy],a=ik([0,0],A);a1+=(a[0]-a1)*bi;a2+=(a[1]-a2)*bi;pt+=(P.pitch-pt)*bi;}
+      /* toe clearance in the swing: a little more knee, faded in after toe-off and out before heel strike */
+      const need=.9*ss((q-STANCE)/.08)*(1-ss((q-.88)/.1)),low=(A1,A2,P)=>{const kn=[Math.sin(A1)*L1,Math.cos(A1)*L1],an=[kn[0]+Math.sin(A2)*L2,kn[1]+Math.cos(A2)*L2],m=mk(A1,A2,P,an);return hy+Math.max(m.heel[1],m.toe[1]);};
+      if(need>0){const f0=low(a1,a2,pt)+need,k=.12,ramp=f0>0?f0*f0/(f0+k):0;
+        if(ramp>0){for(let it=0;it<3;it++){const f=low(a1,a2,pt)+need,r=f>0?f*f/(f+k):0;if(r<=0)break;const df=(low(a1,a2-.02,pt)-low(a1,a2,pt))/.02;if(df<-1e-4)a2-=r/(-df);}}}
+      let kn=[Math.sin(a1)*L1,Math.cos(a1)*L1],an=[kn[0]+Math.sin(a2)*L2,kn[1]+Math.cos(a2)*L2];
+      /* after toe-off the toe may only go up and forward over the floor, never scuff back along it */
+      if(q<STANCE+.2){const m0=mk(a1,a2,pt,an),dl=TOE0-(q-STANCE)*S-m0.toe[0],k=1.4,sm=v=>v>k?v:(v>-k?(v+k)*(v+k)/(4*k):0),ds=sm(dl)-sm(0)*(1-ss((q-STANCE)/.04));
+        if(ds>0){an=[an[0]+ds,an[1]];const a=ik([0,0],an);a1=a[0];a2=a[1];}}
+      return mk(a1,a2,pt,an);});
+    return{L,qs,hy};}
+  /* standing or part-way to standing: the planted foot stays put, the hip rises, the free foot sets down beside it */
+  /* the point of the planted foot that rests on the floor (heel early, ball late), and where it sits when standing */
+  function contact(q){const P=planted(q),c=Math.cos(P.pitch),s=Math.sin(P.pitch),heel=(-2.6*s+3.2*c)>=(10.6*s+3.2*c);
+    return{heel,cx:P.ank[0]+(heel?-2.6*c-3.2*s:10.6*c-3.2*s),cs:heel?-6.6:6.6};}
+  /* how far the body is from its standing place over the planted foot */
+  function Aof(ph){const q0=((ph%1)+1)%1,k=q0<STANCE?0:1,C=contact(k?((q0+.5)%1):q0);return C.cx-C.cs;}
+  function gait4(ph,amt){const P=pose(ph);if(amt>=1)return{L:P.L,hy:P.hy};
+    const m=Math.max(0,amt),k=P.qs[0]<STANCE?0:1,o=1-k,R=L1+L2-.7,gy=-3.2;
+    /* the planted foot rolls flat about the point it rests on, which never moves */
+    const C=contact(P.qs[k]),pm=P.L[k].pitch*m,c=Math.cos(pm),s=Math.sin(pm),off=C.heel?[-2.6*c-3.2*s,-2.6*s+3.2*c]:[10.6*c-3.2*s,10.6*s+3.2*c];
+    const sx=C.cs+(C.cx-C.cs)*m-off[0],ay0=-off[1];
+    const hyS=gy-Math.sqrt(Math.max(0,R*R-sx*sx)),hy=hyS+(P.hy-hyS)*m;
+    const at=(x,y,pt)=>{const a=ik([0,0],[x,y-hy]);return mk(a[0],a[1],pt,[x,y-hy]);};
+    const L=[null,null];
+    L[k]=at(sx,ay0,pm);
+    const sw=P.L[o],wy=sw.ank[1]+P.hy,lift=Math.min(1,m*3),ax=sx+(sw.ank[0]-sx)*m*m,ay=gy+(wy-gy)*m-3.5*Math.sin(Math.PI*m)*lift;
+    L[o]=at(ax,ay,sw.pitch*m*m);
+    return{L,hy};}
+  /* the planted leg and its ankle for a phase */
+  function plant(ph){const q0=((ph%1)+1)%1,k=q0<STANCE?0:1,q=k?((q0+.5)%1):q0;return{k,q,q0,sx:planted(q).ank[0]};}
+  /* how much phase is left, forward or back, before the planted leg changes */
+  function room(ph,fw){const P=plant(ph);return fw?(P.k?1-P.q0:STANCE-P.q0):(P.k?P.q0-STANCE:P.q0);}
+  const ank=q=>planted(q).ank[0];
+  /* phase at which leg k's planted ankle sits at x (clamped to the stance) */
+  function phaseAt(k,x){let a=0,b=STANCE-1e-4;const f=q=>planted(q).ank[0];
+    if(x>=f(a))return k?a-.5:a;if(x<=f(b))return k?b-.5:b;
+    for(let i=0;i<40;i++){const m=(a+b)/2;if(f(m)>x)a=m;else b=m;}const q=(a+b)/2;return k?q-.5:q;}
+  const stand=gait4(QREST,0);
+  return{KF,pose,gait4,plant,phaseAt,room,ank,stand,Aof,S,X0,X1};
+}
+const KFF={hip:KF.hip.map(([p,v])=>[p,v*.62+2.5]),knee:KF.knee.map(([p,v])=>[p,v*.8]),ank:KF.ank.map(([p,v])=>[p,v*.7])};
+const GM=buildGait(KF),GF=buildGait(KFF);
+/* Each walking figure keeps its own step state on its game object. The body is drawn at
+   x+base+dir*u*A*(1-m), the planted foot at x+base+dir*u*(A-4), A being the planted ankle +4.
+   Phase follows the distance travelled, so the planted foot never slides; base is what the
+   body carries from starts, stops and turns, and is paid back by a slightly longer or shorter stride. */
+function drive(gs,x,y,u,d,G){
+  let st=gs.__gait;const now=time;
+  const reset=()=>{const ph=QREST,A=G.Aof(ph);st={G,ph,m:0,base:-d*u*A,px:x,py:y,pt:now,d,mv:0,vis:0};gs.__gait=st;};
+  if(!st||st.G!==G)reset();
+  const dt=now-st.pt,dx=x-st.px,dy=y-st.py,dist=Math.hypot(dx,dy);
+  /* faster than anyone walks: the game has put the figure somewhere new, so it simply stands there */
+  if(dist>36*u||dt<0||dt>.6||(dist>.5&&dist>Math.max(5*u,420*dt))){reset();return st;}
+  st.pt=now;st.px=x;st.py=y;
+  /* where the body is drawn, before this frame's changes */
+  const Vof=()=>st.base+st.d*u*G.Aof(st.ph)*(1-st.m);
+  if(dt>0)st.vis*=Math.exp(-dt/.07);
+  if(dt>0)st.mv=dist/dt>5?1:0;
+  if(d!==st.d&&!st.turning){/* turning round: if a planted footprint can simply be mirrored, it stays where it is */
+    const V0=Vof();
+    if(st.m<.02){st.base=st.base+st.d*u*G.Aof(st.ph)-d*u*G.Aof(QREST);st.ph=QREST;st.d=d;st.vis+=V0-Vof();}
+    else{let best=null;
+      if(st.m>=1){const P=G.plant(st.ph),A=P.sx+4,cands=[{k:P.k,A}],qo=P.k?(((st.ph%1)+1)%1):((((st.ph+.5)%1)+1)%1);
+        if(qo<STANCE)cands.push({k:1-P.k,A:G.ank(qo)+4});
+        for(const c of cands){const ph2=G.phaseAt(c.k,-c.A-4),q2=c.k?((((ph2+.5)%1)+1)%1):(((ph2%1)+1)%1),A2=G.ank(q2)+4,res=Math.abs(A2+c.A);
+          if(!best||res<best.res)best={ph2,A2,W:st.base+st.d*u*c.A,res};}}
+      if(best&&best.res<=.5){st.ph=best.ph2;st.base=best.W-d*u*best.A2;st.d=d;st.vis+=V0-Vof();}
+      /* otherwise he plants himself and turns on the spot: the drawn figure waits while the game position moves on */
+      else st.turning=true;}}
+  if(st.turning){st.base-=dx;
+    if(dt>0)st.m=Math.max(0,st.m-dt/.12);
+    if(st.m<=0){st.m=0;const V0=Vof();st.base=st.base+st.d*u*G.Aof(st.ph)-d*u*G.Aof(QREST);st.ph=QREST;st.d=d;st.vis+=V0-Vof();st.turning=false;}
+    return st;}
+  if(dist>0){
+    const along=st.d*dx,eff=(along>=0?1:-1)*Math.hypot(along,dy);
+    let db=0;if(st.m>=1&&Math.abs(dx)>0){const lim=.3*Math.abs(dx);db=Math.max(-lim,Math.min(lim,-st.base));}
+    const dph=(eff+st.d*db)/(u*G.S);
+    if(st.m<=0){/* setting off from standing: start from the point of the stance with the most room ahead */
+      const ph=dph>=0?QREST:QBACK;st.base+=st.d*u*(G.Aof(st.ph)-G.Aof(ph));st.ph=ph;}
+    if(st.m<1){/* rising: done before the planted leg changes */
+      const rem=G.room(st.ph,dph>=0);
+      /* setting off again half-way through settling, too late in the step to rise in time: settle first, then start */
+      if(st.m>0&&rem<(1-st.m)*RISE+.02){st.turning=true;st.base-=dx;return st;}
+      st.m=Math.min(1,st.m+Math.max(Math.abs(dph)/RISE,Math.abs(dph)*(1-st.m)/Math.max(.01,rem-.01)));}
+    st.ph+=dph;st.base+=db;
+  }else if(dt>0&&!st.mv&&st.m>0){
+    st.m=Math.max(0,st.m-dt/SETTLE);
+    if(st.m===0){st.base+=st.d*u*(G.Aof(st.ph)-G.Aof(QREST));st.ph=QREST;}
+  }
+  return st;
+}
+
+/* ---------- painted figures: outline and flat colour, as in a manuscript or a chart ---------- */
+function oC(pts,col){curve(pts,true);if(col){g.fillStyle=col;g.fill();}if(FSTY.ow){g.strokeStyle=FSTY.line;g.lineWidth=FSTY.ow;g.lineJoin='round';g.stroke();}}
+function leg(hip,a1,a2,col,shoe,pitch,A0){
+  const d1=[Math.sin(a1),Math.cos(a1)],n1=[Math.cos(a1),-Math.sin(a1)],
+        knee=add(hip,d1,L1),d2=[Math.sin(a2),Math.cos(a2)],n2=[Math.cos(a2),-Math.sin(a2)],ank=add(knee,d2,L2);
+  const mT=add(hip,d1,L1*.45),mS=add(knee,d2,L2*.3),mS2=add(knee,d2,L2*.7);
+  const a0=A0||ank,sole=a0[1]+3.2,pr=pitch||0,pv=A0||[a0[0]+8,sole],F=(fx,fy)=>{const c=Math.cos(pr),s=Math.sin(pr),x=fx-pv[0],y=fy-pv[1];return[pv[0]+x*c-y*s,pv[1]+x*s+y*c];};
+  const pts=[add(hip,n1,4.4),add(mT,n1,4.2),add(knee,n1,2.9),add(mS,n2,2.4),add(mS2,n2,1.7),add(ank,n2,1.5),
+    F(a0[0]+4.2,a0[1]+.6),F(a0[0]+10.2,sole-.6),F(a0[0]+10.6,sole),F(a0[0]-2.6,sole),F(a0[0]-2.2,a0[1]),
+    add(ank,n2,-1.5),add(mS2,n2,-2.5),add(mS,n2,-4.4),add(knee,n1,-3.2),add(mT,n1,-4.6),add(hip,n1,-4.8)];
+  rec('legHip',hip[0],hip[1]);rec('legAnk',ank[0],ank[1]);rec('footAnk',a0[0],a0[1]);rec('heel',...F(a0[0]-2.6,sole));rec('toe',...F(a0[0]+10.6,sole));
+  oC(pts,col);
+  iC([add(knee,n1,1.4),add(add(knee,d1,-1.4),n1,.2),add(knee,n1,-.6)],.34,FSTY.detail);
+  if(shoe)oC([add(ank,n2,1.6),F(a0[0]+4.2,a0[1]+.4),F(a0[0]+10.2,sole-.6),F(a0[0]+10.6,sole),F(a0[0]-2.6,sole),F(a0[0]-2.2,a0[1]-.4),add(ank,n2,-1.6)],shoe);
+  return {knee,ank};
+}
+function arm(sh,a1,a2,sleeve,skin,bare){
+  const A1=15,A2=13.5,d1=[Math.sin(a1),Math.cos(a1)],n1=[Math.cos(a1),-Math.sin(a1)],el=add(sh,d1,A1),
+        d2=[Math.sin(a2),Math.cos(a2)],n2=[Math.cos(a2),-Math.sin(a2)],wr=add(el,d2,A2),mU=add(sh,d1,A1*.45),mF=add(el,d2,A2*.35);
+  rec('shoulder',sh[0],sh[1]);
+  const cuff=bare?0:1;
+  oC([add(sh,n1,3.4),add(mU,n1,3.1),add(el,n1,2.5),add(mF,n2,2.8+cuff*.5),add(wr,n2,1.8+cuff),add(wr,n2,-1.9-cuff),add(mF,n2,-2.5-cuff*.5),add(el,n1,-2.5),add(mU,n1,-3.6),add(sh,n1,-3.8)],bare?skin:sleeve);
+  const h1=add(wr,d2,.2);oC([add(h1,n2,1.4),add(add(h1,d2,4.4),n2,.9),add(add(h1,d2,5.4),n2,-.6),add(h1,n2,-1.5)],skin);
+  if(!bare)iC([add(el,n1,-1.4),add(el,d1,1.6)],.3,FSTY.detail);
+  return {el,wr,hand:add(wr,d2,3)};
+}
+/* ---------- heads (profile, facing right) ---------- */
+const FACE_M=[[2.4,-100.2],[5.2,-98.6],[6.1,-96.2],[8.7,-91.6],[7,-91],[7.3,-89.9],[6.6,-89.3],[6.9,-88.5],[6.1,-87.2],[3,-86.6],[2.6,-84],[-2.6,-84.6],[-3.2,-88.6],[-4.4,-93],[-3.2,-97.6]];
+const FACE_F=[[2,-99.8],[4.8,-98.4],[5.7,-96.2],[8.2,-91.6],[6.6,-91.1],[6.9,-90],[6.3,-89.4],[6.6,-88.6],[5.6,-87.4],[2.8,-87],[2.4,-84],[-2.4,-84.4],[-3,-88.6],[-3.8,-93],[-2.4,-97.6]];
+function face(o,fem){const sk=o.skin||FSTY.skin;oC(fem?FACE_F:FACE_M,sk);
+  const ec=FSTY.line;iC([[3.6,-94.4],[5,-95.1],[6,-94.4]],.42,ec);iC([[3.8,-94.2],[5,-93.7],[5.9,-94.3]],.34,ec);
+  g.fillStyle=ec;g.beginPath();g.arc(5.1,-94.4,.45,0,7);g.fill();iC([[3.6,-96.4],[5.4,-96.8],[6.5,-96.1]],.42,ec);iC([[6.4,-89.6],[5.6,-89.5]],.36,FSTY.mouth||ec);
+  if(!fem&&!o.beard&&FSTY.cheek){g.fillStyle=FSTY.cheek;g.globalAlpha=.35;g.beginPath();g.arc(3.4,-90.6,1.6,0,7);g.fill();g.globalAlpha=1;}
+  if(fem&&FSTY.cheek){g.fillStyle=FSTY.cheek;g.globalAlpha=.4;g.beginPath();g.arc(3.2,-90.6,1.5,0,7);g.fill();g.globalAlpha=1;}}
+function hairM(o){const hc=o.hair||'#3a2416';
+  if(o.bald){oC([[-4.6,-95],[-2,-98.6],[-3.6,-92],[-4,-86],[-6.4,-86.4],[-6.6,-91]],hc);return;}
+  oC([[-6.4,-96],[-2,-101.4],[3.6,-100.6],[5.2,-98],[1.6,-97.2],[-1,-93.6],[-3,-88],[-4,-82.5+(o.longHair?6:0)],[-7.6,-83+(o.longHair?6:0)],[-8.2,-89]],hc);
+  iC([[-5,-94],[-6.4,-88]],.3,FSTY.detail);iC([[-3.4,-97],[-5,-91]],.3,FSTY.detail);}
+function beard(o){if(!o.beard)return;const bc=o.beardCol||o.hair||'#3a2416',L=o.beard==='long'?8:o.beard==='forked'?6:3;
+  oC([[2.4,-88.6],[6.4,-89],[7.2,-86.4],[7,-83-L*.4],[5,-81.4-L*.2+(-L)*.0],[3.4,-80-L],[1.4,-82-L*.6],[-.6,-86],[-2.6,-88.6],[-1,-89.4]],bc);
+  if(o.beard==='forked')iC([[3.6,-83],[3.6,-86-0]],.4,FSTY.line);}
+function hairF(o){const hc=o.hair||'#6a3a1a';
+  oC([[-6.6,-95],[-3,-100.8],[2.6,-100.4],[4.4,-97.6],[1,-96.4],[-1.6,-93.4],[-2.6,-88.6],[-6,-88.6],[-8.4,-92]],hc);
+  if(o.loose)oC([[-6,-92],[-8,-80],[-9.6,-66],[-6.4,-64],[-4,-74],[-3,-86]],hc);
+  else oC([[-9.4,-97.6],[-7,-101],[-4,-99.6],[-5.4,-95.8],[-8.8,-95]],hc);
+  oC([[-5.4,-94.2],[-3,-99.6],[1.6,-100.8],[4.6,-99],[3.6,-98.2],[0,-98.2],[-2.4,-95],[-3.4,-91]],hc);}
+const leafRing=(y,col,n)=>{for(let k=0;k<(n||8);k++){const t=k/((n||8)-1),lx=-6+t*12.6,ly=y-Math.sin(t*Math.PI)*2.4;g.save();g.translate(lx,ly);g.rotate(-.6+t*1.2);oC([[-2.4,0],[0,-1.1],[2.4,0],[0,1.1]],col||'#3f7a2a');g.restore();}};
+const HATS={
+  cappuccio(o){const c=o.capCol||'#b8261c';
+    oC([[-7.8,-91],[-6.8,-99.8],[-1.6,-104],[5,-103],[8,-99.6],[6.2,-98],[1.6,-98.4],[-2.2,-95.2],[-2.8,-88],[-4.8,-80],[-8.6,-72],[-10.6,-74],[-10,-84]],c);
+    oC([[-2.6,-95.4],[.4,-99.4],[6.4,-99.6],[6.2,-97.8],[2,-97.8],[0,-94],[.8,-86.4],[-2,-84.6],[-3.4,-88]],c);
+    iC([[-5,-101],[0,-102.6],[5,-101.6]],.34,FSTY.detail);},
+  laurel(o){leafRing(-99.4,o.leaf);},
+  crown(o){const c=o.crownCol||'#d9a52e';oC([[-5.6,-98.6],[6.2,-99.6],[7,-104],[4.4,-101.6],[2.6,-106],[.4,-101.6],[-2,-106],[-3.6,-101.4],[-6.4,-104.6]],c);g.fillStyle='#b8261c';g.beginPath();g.arc(.6,-100.6,.9,0,7);g.fill();},
+  mitre(o){oC([[-5.8,-98],[6.6,-99],[5,-108],[1,-114],[-3.6,-108]],o.mitreCol||'#f2ead6');iC([[1,-99],[1,-113]],.6,'#c9952a');iC([[-5,-99.6],[6,-100.6]],.8,'#c9952a');},
+  hood(o){const c=o.hoodCol||o.robe||'#5a4a3a';oC([[-8,-90],[-6.8,-100],[-1,-104.6],[5.6,-103],[8.4,-99],[6.4,-97.4],[1.4,-98.6],[-1.6,-95],[-1.8,-88],[-.2,-84],[-4,-80],[-9,-78],[-9.8,-84]],c);},
+  cap(o){const c=o.capCol||'#1e1a18';oC([[-7.4,-97.4],[-6.4,-102.4],[0,-104.4],[6.4,-103],[8.6,-100.2],[4,-99.4],[-2,-98.6]],c);oC([[-8.6,-98],[9.6,-100.2],[9.4,-98.8],[-8,-96.6]],c);},
+  turban(o){const c=o.turbanCol||'#f2ead6';oC([[-7.6,-96],[-6.8,-102.6],[-1,-106],[5.8,-104.6],[8.2,-100.4],[6.6,-97.8],[1,-98.6],[-3,-96.4]],c);
+    iC([[-6.4,-100],[0,-103.4],[6.6,-101.6]],.4,FSTY.detail);iC([[-6.8,-97.6],[1,-100.2],[7.4,-98.8]],.4,FSTY.detail);if(o.turbanTop)oC([[-1.4,-105],[.6,-109],[2.6,-105.4]],o.turbanTop);},
+  helmet(o){const c=o.helmCol||'#9aa0a6';oC([[-7,-96],[-6,-102.6],[0,-106],[6.4,-103.4],[8,-97.6],[4,-97.4],[-1,-97.6]],c);oC([[-10,-97.6],[10.6,-98.4],[9.6,-96.6],[-9.6,-96]],c);iC([[0,-105.6],[0,-98]],.4,FSTY.detail);},
+  veil(o){const c=o.veilCol||'#f2ead6';oC([[-7.4,-96.6],[-2.4,-103],[5,-101.8],[7.8,-98],[4.6,-98.6],[0,-99.2],[-3.2,-96],[-4.6,-90],[-5.6,-80],[-7.4,-64],[-12,-60],[-11.4,-80]],c);},
+  wimple(o){const c=o.veilCol||'#f2ead6';HATS.veil(o);oC([[-1.6,-86],[4.4,-87],[5.6,-84],[2,-80],[-3,-81]],c);},
+  petasos(o){const c=o.capCol||'#6a4a2a';oC([[-12,-97.6],[0,-99.4],[15,-99],[15.6,-97.4],[2,-96],[-12.4,-96.4]],c);oC([[-5.6,-98.8],[-4.6,-104],[1.4,-106.2],[7,-104],[8,-98.8]],c);},
+  plumed(o){HATS.helmet(o);oC([[-1,-105],[-6,-112],[-13,-110],[-15,-102],[-11,-104],[-5,-106.6]],o.plume||'#b8261c');}
+};
+function horns(){oC([[-3,-99.6],[-5.4,-106],[-6.2,-111],[-3.6,-106],[-1,-100.4]],FSTY.horn||'#e8e0c8');oC([[2.6,-100.4],[3.6,-106.6],[5.4,-110.4],[5.2,-104.6],[4.4,-99.8]],FSTY.horn||'#e8e0c8');}
+function halo(o){g.save();g.fillStyle=o.haloCol||FSTY.gold;g.beginPath();g.arc(0,-93,12.5,0,7);g.fill();if(FSTY.ow){g.strokeStyle=FSTY.line;g.lineWidth=FSTY.ow;g.stroke();}
+  g.strokeStyle=FSTY.line;g.globalAlpha=.35;g.lineWidth=.4;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;g.beginPath();g.moveTo(Math.cos(a)*8,-93+Math.sin(a)*8);g.lineTo(Math.cos(a)*11.6,-93+Math.sin(a)*11.6);g.stroke();}g.restore();}
+function wings(o,flap){const c=o.wingCol||'#e8dcc0',bat=o.wings==='bat',f=flap||0;
+  if(bat){oC([[-2,-80],[-16,-104-f*6],[-34,-112-f*8],[-30,-96],[-40,-92],[-32,-82],[-38,-72],[-26,-68],[-12,-66]],c);for(const p of [[-34,-112],[-40,-92],[-38,-72]])iC([[-4,-78],[p[0]+2,p[1]+2-f*6]],.5,FSTY.line);return;}
+  oC([[-2,-82],[-14,-100-f*5],[-30,-114-f*8],[-38,-110],[-34,-96],[-38,-88],[-30,-78],[-32,-68],[-20,-62],[-8,-66]],c);
+  for(let k=0;k<4;k++)iC([[-10-k*6,-96+k*6-f*3],[-24-k*3,-102+k*10-f*4]],.4,FSTY.line);}
+function tail(o){iC([[-6,-50],[-16,-44],[-22,-30],[-16,-18],[-22,-12]],1.6,FSTY.line);oC([[-22,-14],[-26,-8],[-20,-9]],o.skin||'#3a2a2a');}
+
+/* ---------- the walk is shared with Nostos ---------- */
+/* items carried at the hand, drawn in game units */
+function carry(o,ex){const c=o.carry;if(!c)return;const ink=FSTY.line,gold=FSTY.gold,metal='#b8bcc2';
+  const stick=(x0,y0,x1,y1,w,col)=>{g.strokeStyle=col||'#5a3a1e';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();};
+  if(c==='staff')stick(2,34,4,-30,2.6,'#6a4422');
+  if(c==='reed')stick(1,30,6,-40,1.2,'#7a8a3a');
+  if(c==='lance'||c==='spear'){stick(-3,30,4,-74,2,'#6a4422');g.fillStyle=metal;g.beginPath();g.moveTo(4.8,-88);g.lineTo(7.4,-74);g.lineTo(1.6,-74);g.closePath();g.fill();g.strokeStyle=ink;g.lineWidth=.6;g.stroke();}
+  if(c==='banner'){stick(-2,32,3,-80,2,'#6a4422');g.fillStyle=o.bannerCol||'#f2ead6';g.beginPath();g.moveTo(3,-80);g.lineTo(34,-78);g.lineTo(30,-66);g.lineTo(34,-56);g.lineTo(2.6,-58);g.closePath();g.fill();g.strokeStyle=ink;g.lineWidth=.6;g.stroke();
+    if(o.bannerCross){g.fillStyle=o.bannerCross;g.fillRect(14,-76,4,17);g.fillRect(8,-70,16,4);}}
+  if(c==='sword'){stick(0,0,14,-24,2.2,metal);stick(-2,-4,4,2,2,gold);}
+  if(c==='book'){g.save();g.rotate(-.2);g.fillStyle=o.bookCol||'#8a2a1a';g.fillRect(-2,-8,11,13);g.strokeStyle=ink;g.lineWidth=.6;g.strokeRect(-2,-8,11,13);g.fillStyle=gold;g.fillRect(1,-5,5,1.4);g.restore();}
+  if(c==='keys'){g.strokeStyle=gold;g.lineWidth=1.6;g.beginPath();g.arc(2,-2,2.6,0,7);g.moveTo(4,0);g.lineTo(12,8);g.lineTo(10,10);g.stroke();g.strokeStyle='#c9ccd2';g.beginPath();g.arc(6,-5,2.6,0,7);g.moveTo(8,-3);g.lineTo(16,5);g.lineTo(14,7);g.stroke();}
+  if(c==='oar'){stick(-12,40,12,-34,2.6,'#6a4422');g.fillStyle='#6a4422';g.beginPath();g.ellipse(-14,46,3,10,.3,0,7);g.fill();}
+  if(c==='trident'){stick(-3,30,3,-56,2.2,gold);g.strokeStyle=gold;g.lineWidth=1.6;g.beginPath();g.moveTo(-4,-54);g.quadraticCurveTo(3,-50,10,-55);g.moveTo(-4,-54);g.lineTo(-5,-66);g.moveTo(3.4,-53);g.lineTo(3.6,-70);g.moveTo(10,-55);g.lineTo(12,-66);g.stroke();}
+  if(c==='cross')stick(0,20,0,-40,2,gold),stick(-8,-26,8,-26,2,gold);
+  if(c==='scroll'){g.fillStyle='#f2ead6';g.fillRect(-1,-6,7,14);g.strokeStyle=ink;g.lineWidth=.6;g.strokeRect(-1,-6,7,14);}
+  if(c==='astrolabe'){g.strokeStyle=gold;g.lineWidth=1.6;g.beginPath();g.arc(4,4,6,0,7);g.moveTo(-2,4);g.lineTo(10,4);g.stroke();g.beginPath();g.arc(4,-2.5,1,0,7);g.stroke();}
+  if(c==='lamp'){g.fillStyle=gold;g.beginPath();g.ellipse(4,-2,6,2.6,0,0,7);g.fill();g.fillStyle='#e8622a';g.beginPath();g.moveTo(9,-3);g.quadraticCurveTo(10,-10,12,-13);g.quadraticCurveTo(13,-8,11,-3);g.fill();}
+  if(c==='bow'){g.strokeStyle='#6a4422';g.lineWidth=2;g.beginPath();g.moveTo(8,-24);g.quadraticCurveTo(26,0,8,24);g.stroke();g.lineWidth=.6;g.strokeStyle=ink;g.beginPath();g.moveTo(8,-24);g.lineTo(8,24);g.stroke();}
+  if(c==='lyre'){g.strokeStyle=gold;g.lineWidth=1.8;g.beginPath();g.moveTo(0,8);g.quadraticCurveTo(-7,-12,-1,-20);g.moveTo(12,8);g.quadraticCurveTo(19,-12,13,-20);g.moveTo(-2,-18);g.lineTo(14,-18);g.moveTo(0,8);g.lineTo(12,8);g.stroke();g.lineWidth=.5;g.beginPath();for(let k=0;k<4;k++){g.moveTo(2+k*2.6,-17);g.lineTo(2+k*2.6,7);}g.stroke();}
+  if(c==='pitchfork'){stick(-3,30,3,-50,1.8,'#4a3a2a');g.strokeStyle='#4a3a2a';g.lineWidth=1.4;g.beginPath();g.moveTo(-1,-50);g.lineTo(7,-49);g.moveTo(-1,-50);g.lineTo(-2,-60);g.moveTo(3,-50);g.lineTo(3,-61);g.moveTo(7,-49);g.lineTo(8,-59);g.stroke();}
+  if(c==='hook'){stick(-3,30,3,-54,1.8,'#4a3a2a');g.strokeStyle='#4a3a2a';g.lineWidth=1.6;g.beginPath();g.arc(7,-54,5,Math.PI,Math.PI*2.4);g.stroke();}
+  if(c==='flame'){g.fillStyle='#e8622a';g.beginPath();g.moveTo(-2,0);g.quadraticCurveTo(-4,-12,4,-20);g.quadraticCurveTo(6,-10,10,-14);g.quadraticCurveTo(10,-4,8,0);g.fill();}
+}
+const FIG_U=.88;
+let ghostCv=null;
+function figure(x,y,s,o){
+  if(o.ghost&&!o.__inGhost){const cv0=g.canvas;if(!ghostCv)ghostCv=document.createElement('canvas');
+    if(ghostCv.width!==cv0.width||ghostCv.height!==cv0.height){ghostCv.width=cv0.width;ghostCv.height=cv0.height;}
+    const gg=ghostCv.getContext('2d'),main=g;gg.setTransform(1,0,0,1,0,0);gg.clearRect(0,0,ghostCv.width,ghostCv.height);gg.setTransform(main.getTransform());
+    g=gg;try{figure(x,y,s,Object.assign({},o,{__inGhost:true}));}finally{g=main;}
+    main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=(o.ghost===true?.62:o.ghost);main.drawImage(ghostCv,0,0);main.restore();return;}
+  const d=o.dir||1,fem=!!o.fem,dress=o.dress||(fem?'robe':'tunic'),robe=dress==='robe',nude=dress==='nude';
+  const skin=o.skin||FSTY.skin,G=robe?GF:GM,u=s*FIG_U;
+  const sit=o.sit?(o.sit===true?'seat':o.sit):null;
+  let st=null,G4=null,amt=0,bx=x;
+  if(o.gs&&!sit&&!o.lie&&!o.still){st=drive(o.gs,x,y,u,d,G);amt=st.m;G4=amt>0?G.gait4(st.ph,amt):G.stand;bx=x+st.base+st.d*u*G.Aof(st.ph)*(1-amt)+st.vis;}
+  else{const q=o.gs&&o.gs.__gait;if(q){bx=x+q.base+q.d*u*q.G.Aof(q.ph)*(1-q.m)+q.vis;q.px=x;q.py=y;q.pt=time;}G4=sit?null:G.stand;}
+  if(o.gs)o.gs.__vx=bx;
+  const ph=st?st.ph:QREST,dd=st?st.d:d;
+  g.save();g.translate(bx,y);g.scale(dd*u,u);g.lineJoin='round';g.lineCap='round';rec('ground',0,0);
+  if(o.lie){g.translate(0,-8);g.rotate(Math.PI/2);}
+  if(o.fly)g.translate(0,-(o.fly||0)-Math.sin(time*2+x*.01)*2);
+  const drop=sit==='seat'?21:sit==='ground'?39:sit==='crouch'?15:sit==='kneel'?20:0;g.translate(0,drop);const gy=-drop;
+  const garm=o.robe||o.tunic||'#7a5a3a',hose=nude?skin:(o.hose||'#4a3a2e'),shoe=nude?null:(o.shoe||'#2a1a12'),sleeve=o.sleeve||garm;
+  if(sit==='seat'&&o.seat){g.strokeStyle=FSTY.line;g.lineWidth=2.2;g.beginPath();g.moveTo(-8,-41.6);g.quadraticCurveTo(-11,-30,-7,gy);g.moveTo(9,-41.6);g.quadraticCurveTo(12,-30,8,gy);g.stroke();oC([[-11,-43.6],[12,-43.6],[12,-40.4],[-11,-40.4]],o.seatCol||'#6a4422');}
+  if(o.wings)wings(o,st?Math.sin(time*3)*.3:0);
+  if(o.tail)tail(o);
+  const hip=[0,G4?G4.hy:-47];
+  if(sit&&!robe){
+    if(sit==='seat'){leg([-1,-47],1.42,-.05,hose,shoe);leg([1.5,-47],1.3,-.16,hose,shoe);}
+    else{const tg=sit==='ground'?[[26,gy-3.2],[31,gy-3.2]]:sit==='kneel'?[[-14,gy-3.2],[6,gy-3.2]]:[[3,gy-3.2],[7.5,gy-3.2]];
+      for(let k=0;k<2;k++){const hp=[k?1.5:-1,-47],a=ik(hp,tg[k]);leg(hp,a[0],a[1],hose,shoe,0,tg[k]);}}}
+  else if(!robe){const l=G4.L[1],A=[l.ank[0],hip[1]+l.ank[1]];leg(hip,l.a1,l.a2,hose,shoe,l.pitch,A);}
+  const bob=G4?G4.hy+47:0;
+  const stoopA=o.stoop?(robe?.2:.16):0,crouchA=sit==='crouch'?.28:0,bow=o.bowA||0;
+  const lean=(G4?amt*(.045+.014*Math.sin(4*Math.PI*ph-.6)):0)+(robe?0:stoopA)+crouchA;
+  g.save();g.translate(0,-47+bob);g.rotate(lean);g.translate(0,47);
+  rec('pelvis',0,-47);rec('neckRootTop',0,-87.4);rec('neckRootBot',0,-80.5);
+  const unbody=()=>{g.translate(0,-47);g.rotate(-lean);g.translate(0,47-bob);};
+  const up=f=>{const a=(robe?stoopA:0)+bow;if(!a){f();return;}g.save();g.translate(0,-58);g.rotate(a);g.translate(0,58);f();g.restore();};
+  const cs=amt*Math.cos(2*Math.PI*(ph-.07)),asym=a=>(a>0?a*1.15:a*.8)+.03*amt;
+  const a1=o.a1!==undefined?o.a1:asym(.28*cs),b1=o.b1!==undefined?o.b1:asym(-.28*cs);
+  /* back arm and cloak */
+  up(()=>{const BA=arm([-.4-.5*cs,-80.6],a1,a1+(o.a2!==undefined?o.a2:.16+Math.max(0,a1)*.75+(amt<1?.14*(1-amt):0)),sleeve,skin,nude);
+    if(o.carry2){g.save();g.translate(BA.hand[0],BA.hand[1]);g.scale(1/FIG_U,1/FIG_U);carry({carry:o.carry2,bannerCol:o.bannerCol,bannerCross:o.bannerCross});g.restore();}
+    if(o.cloak){const fl=amt*(-1.6-1.1*Math.sin(4*Math.PI*(ph-.14))-.8*Math.cos(2*Math.PI*(ph-.12)))+Math.sin(time*2+x*.05)*.5*(1-amt),L=robe||o.longCloak?-6:-38;
+      oC([[-5,-82],[-9.6,-74],[-12+fl*.4,-60],[-12.6+fl,(L-46)/2],[-11+fl,L],[-6,L-2],[-4,-56]],o.cloak);}});
+  if(!robe&&!sit){g.save();unbody();const l=G4.L[0],A=[l.ank[0],G4.hy+l.ank[1]];leg([0,G4.hy],l.a1,l.a2,hose,shoe,l.pitch,A);g.restore();}
+  up(()=>oC([[-2.4,-87.4],[2.6,-87.2],[3,-80.5],[-3,-80.5]],skin));
+  const hipC=G4?curveAt(G.KF.hip,((ph-.06)%1+1)%1):0;
+  if(robe){
+    const hm=G4?amt*(hipC/25*3-.7):0;let hf=7+hm,hb=-9+hm*.5;
+    if(sit){oC([[17,gy-2.6],[23.4,gy-.6],[23.4,gy],[15.6,gy]],shoe||skin);oC([[-7.2,-60],[5,-62],[7.6,-50],[24,-48],[26,-26],[25,gy],[16,gy],[14,-30],[-8.4,-36],[-7.2,-46]],garm);}
+    else{const c0=Math.cos(lean),s0=Math.sin(lean),toBody=(xx,yy)=>{const Y=yy-(-47+bob);return[xx*c0+Y*s0,-xx*s0+Y*c0-47];};
+      const ax=G4.L.map(l=>toBody(l.ank[0],G4.hy+l.ank[1])[0]);hf=Math.max(hf,Math.max(...ax)+3.4);hb=Math.min(hb,Math.min(...ax)-3.4);
+      g.save();unbody();for(const l of G4.L){const c=Math.cos(l.pitch),s2=Math.sin(l.pitch),A=[l.ank[0],G4.hy+l.ank[1]],r=(xx,yy)=>[A[0]+xx*c-yy*s2,A[1]+xx*s2+yy*c];
+        rec('heel',...r(-2.6,3.2));rec('toe',...r(10.6,3.2));oC([r(-2.2,-.4),r(4.2,.6),r(10.2,2.6),r(10.6,3.2),r(-2.6,3.2)],shoe||skin);}g.restore();
+      oC([[-7.4,-62],[5.4,-62],[8.2,-40],[Math.max(9,8.6+(hf-7)*.85),-14],[hf,-1.6],[(hf+hb)/2,-.6],[hb,-1.6],[-8.6+(hb+9)*.8,-16],[-7.6,-40]],garm);
+      const fc=FSTY.fold;for(let k=0;k<4;k++)iC([[-3+k*3,-54],[-5+k*4.4+hm*.6*(k/3),-3]],.36,fc);
+      if(o.hemCol){g.save();g.strokeStyle=o.hemCol;g.lineWidth=1.4;g.beginPath();g.moveTo(hb+.6,-2.4);g.quadraticCurveTo((hf+hb)/2,-1.4,hf-.6,-2.4);g.stroke();g.restore();}}
+    up(()=>{oC([[-3.4,-84.6],[3.4,-84],[7.4,-78],[6.8,-71],[5.4,-62],[6.4,-53],[-7.2,-53],[-6.6,-62],[-6.6,-74]],garm);
+      if(o.belt)iC([[-7,-60],[6.6,-61]],1.3,o.belt);});
+  }else if(nude){
+    up(()=>{oC([[-3.4,-84.8],[3.2,-84.2],[7.4,-78.4],[6.8,-70],[5,-60],[6,-50],[6.6,-44],[-6.6,-44],[-6.4,-52],[-5.2,-62],[-6.4,-74]],skin);
+      iC([[1,-74],[4.6,-72.4]],.34,FSTY.fold);iC([[-1,-56],[2,-52],[5,-55]],.3,FSTY.fold);
+      if(o.loin)oC([[-7,-50],[6.6,-50],[7.4,-42],[-7.2,-41]],o.loin);});
+  }else{
+    const hm=G4?amt*(hipC/25*2.4-.6):0,hem=o.hem||-30;
+    up(()=>{oC([[-3.4,-84.8],[3.2,-84.2],[8,-78.4],[7.4,-71],[5.6,-62],[6.8,-52],[9.4+hm*.6,(hem-52)/2-4],[10.4+hm,hem],[-9.4+hm*.4,hem+.4],[-8.4,(hem-52)/2-4],[-7.2,-52],[-5.6,-62],[-6.6,-74]],garm);
+      if(sit==='seat')oC([[6,-50],[24,-50],[25,-42],[8,-40.6]],garm);
+      if(o.belt)iC([[-6,-60],[6,-61]],1.3,o.belt);
+      for(let k=0;k<3;k++)iC([[-3.6+k*3.4,-58],[-6+k*5+hm*(k/3),hem+1]],.34,FSTY.fold);
+      if(o.armour)oC([[-4,-84.4],[4,-84],[8.2,-78],[7.6,-68],[6,-58],[-6,-58],[-6.8,-70],[-6.6,-78]],o.armour);
+      if(o.hemCol){g.fillStyle=o.hemCol;g.fillRect(-9.4+hm*.4,hem-2.4,19.8+hm*.6,2.2);}});
+  }
+  up(()=>{
+    if(o.mantle){oC([[-6.6,-84],[5.8,-84.8],[8.4,-76],[4,-66],[-2,-54],[-7,-44],[-9.6,-50],[-9,-70]],o.mantle);iC([[2,-80],[-4,-62],[-8,-50]],.36,FSTY.fold);}
+    if(o.halo)halo(o);
+    /* head */
+    g.save();const hb2=G4?-.4*(G4.hy+46)*amt:0;g.translate(1,-86);g.rotate(amt*(-.045+.018*Math.sin(4*Math.PI*ph+.9))+(o.stoop?.1:0)-crouchA*.6+(o.look||0));g.translate(-1,86+hb2);
+    rec('neckBottom',0,-84.4);
+    if(fem){if(!o.hat||o.hat==='crown'||o.hat==='laurel')hairF(o);face(o,true);}
+    else{if(!['hood','cappuccio','turban','helmet','plumed','cap','mitre','veil','wimple'].includes(o.hat))hairM(o);else if(o.hat==='cap'||o.hat==='helmet'||o.hat==='plumed'||o.hat==='mitre'||o.hat==='turban')hairM(Object.assign({},o,{bald:!o.hair&&o.hat==='turban'}));face(o,false);beard(o);}
+    if(o.hat&&HATS[o.hat])HATS[o.hat](o);
+    if(o.laurel&&o.hat!=='laurel')leafRing(o.hat==='cappuccio'?-101.2:-99.4,o.leaf);
+    if(o.horns)horns();
+    if(o.weep){g.fillStyle='#bfe0f0';g.beginPath();g.ellipse(5.4,-91.6,.55,1.1,0,0,7);g.fill();}
+    g.restore();
+    const b2=o.b2!==undefined?o.b2:.16+Math.max(0,b1)*.75+(amt<1?.3*(1-amt):0);
+    const FA=arm([.6+.5*cs,-81],b1,b1+b2,sleeve,skin,nude);
+    if(o.carry){g.save();g.translate(FA.hand[0],FA.hand[1]);g.scale(1/FIG_U,1/FIG_U);carry(o);g.restore();}});
+  g.restore();g.restore();
+}
+
+
+return{figure,curve,GM,GF};})();
+function fig(x,y,s,o){FIGM.figure(x,y,s,o||{});}
+const curveP=FIGM.curve;
+const FLOOR=484;
+const FS=1.42;
+const F=(x,o,s,dir,id)=>({t:'fig',x,o:o||{},s:s||1,dir:dir||1,id});
+function drawItem(c,t,Y0){
+  const y=c.y!==undefined?c.y:(Y0||FLOOR),s=c.s||1,d=c.dir||1;
+  if(c.t==='fig'){fig(c.x,y,Y0?s:s*FS,Object.assign({dir:d},c.o,Y0?{}:{gs:c}));return;}
+  if(c.t==='shade'){fig(c.x,y,Y0?s:s*FS,Object.assign({dir:d,ghost:true},c.o,Y0?{}:{gs:c}));return;}
+  const f=GAME.ITEMS[c.t];if(f)f(c,y,s,d,t,Y0);
+}
+function stageBg(k,t,o){(GAME.BG[k]||GAME.BG[GAME.bg0])(t,o||{});if(GAME.bgOver)GAME.bgOver(k,t,o||{});}
+/* ---- the generic scene ---- */
+function mkStage(def){
+  return{
+    def,hero:null,cast:[],bg:'hall',bo:{},i:0,tk:null,wait:false,t:0,fx:[],
+    enter(){
+      this.hero=Object.assign({x:110,dir:1,walk:0,tx:null,s:1.05,o:GAME.hero0,kind:'fig',ctl:false,vis:true,y:FLOOR},def.hero||{});
+      this.cast=[];this.i=0;this.tk=null;this.wait=false;this.t=0;this.fx=[];this.bg='hall';this.bo={};
+      S.book=def.book||S.book;if(def.id&&GAME.PLACE[def.id])banner(GAME.PLACE[def.id][0],GAME.PLACE[def.id][1]);S.sh=false;if(def.ch){S.maxBook=Math.max(S.maxBook||0,def.ch);saveP();}hudUpdate();
+      this.steps=def.steps;this.adv();
+    },
+    adv(){
+      this.wait=false;
+      while(!this.wait&&!this.tk&&this.i<this.steps.length)this.exec(this.steps[this.i++]);
+      if(!this.wait&&!this.tk&&this.i>=this.steps.length)this.finish();
+    },
+    finish(){if(def.done)def.done();else nextPlan();},
+    byId(id){return this.cast.find(c=>c.id===id);},
+    exec(s){
+      switch(s.k){
+        case 'card':this.wait=true;{const L=s.c[s.c.length-1];this.rc=L[1]||'';this.rt=L[0];}story(s.c,()=>this.adv());break;
+        case 'bg':this.bg=s.v;this.bo=s.o||{};if(s.ban){banner(s.ban[0],s.ban[1]);S.book=s.ban[0];hudUpdate();}break;
+        case 'hero':Object.assign(this.hero,s.h);break;
+        case 'cast':if(s.clear)this.cast=[];(s.add||[]).forEach(c=>this.cast.push(Object.assign({},c)));break;
+        case 'rm':this.cast=this.cast.filter(c=>!s.ids.includes(c.id));break;
+        case 'set':{const c=this.byId(s.id);if(c){const p=Object.assign({},s.p);if(p.o)p.o=Object.assign({},c.o,p.o);Object.assign(c,p);}break;}
+        case 'fn':s.f(this);break;
+        case 'wait':this.tk={k:'wait',t:s.s,s};break;
+        case 'walk':this.tk={k:'walk',s,n:0,p:0};this.hero.ctl=true;break;
+        case 'ring':this.tk={k:'ring',s,hits:0,ph:0,lt:-9};break;
+        case 'mash':this.tk={k:'mash',s,v:0};break;
+        case 'hold':this.tk={k:'hold',s,v:0};break;
+        case 'dodge':this.tk={k:'dodge',s,p:0,obs:[],cd:firstTime('dodge')?3.2:1,flash:0,x0:this.hero.x};this.hero.ctl=true;break;
+        case 'aim':this.tk={k:'aim',s,hits:0,tg:[],spawned:0,sh:[],cd:.2};break;
+        default:if(MX[s.k]){this.tk=Object.assign({k:s.k,s},MX[s.k].init(this,s));this.hero.ctl=false;}
+      }
+    },
+    done(){sfx('done');const tk=this.tk;if(tk&&MX[tk.k]&&MX[tk.k].end)MX[tk.k].end(this,tk);this.tk=null;this.hero.ctl=false;if(tk.s&&tk.s.then)tk.s.then(this);this.adv();},
+    tap(){
+      const tk=this.tk;if(!tk)return;
+      if(MX[tk.k]){if(MX[tk.k].tap)MX[tk.k].tap(this,tk);return;}
+      if(tk.k==='ring'){
+        if(this.t-tk.lt<.18)return;tk.lt=this.t;
+        const ph=tk.ph;
+        if(ph>.82||ph<.07){tk.hits++;this.fx.push({k:'ping',t:.4});sfx('good');if(tk.s.on)tk.s.on(this,tk.hits);if(tk.hits>=tk.s.n)this.done();}
+        else{tk.miss=.5;sfx('bad');}
+      }else if(tk.k==='mash'){tk.v=Math.min(1,tk.v+(tk.s.gain||.07));sfx('tick');if(tk.s.on)tk.s.on(this,tk.v);if(tk.v>=1)this.done();}
+    },
+    key(k){const mk=this.tk&&MX[this.tk.k];if(mk){if(mk.key)mk.key(this,this.tk,k);else if(k==='e'||k===' ')this.tap();return;}if(k==='e'||k===' ')this.tap();if(k===' ')this.shoot(ptr.x,ptr.y);},
+    click(x,y){
+      const tk=this.tk;if(!tk)return;
+      if(MX[tk.k]){const m=MX[tk.k];if(m.click)m.click(this,tk,x,y);else if(m.tap)m.tap(this,tk);return;}
+      if(tk.k==='walk'||tk.k==='dodge')this.hero.tx=x;
+      else if(tk.k==='aim')this.shoot(x,y);
+      else this.tap();
+    },
+    shoot(x,y){
+      const tk=this.tk;if(!tk||tk.k!=='aim'||tk.cd>0)return;tk.cd=.35;sfx('shoot');
+      const h=this.hero;tk.sh.push({x0:h.x+14,y0:FLOOR-60,x1:x,y1:y,t:.25});
+      let hit=null;for(const q of tk.tg)if(q.alive&&Math.abs(x-(q.__vx!==undefined?q.__vx:q.x))<34&&y>FLOOR-130&&y<FLOOR+8){hit=q;break;}
+      if(hit){hit.alive=false;hit.fall=0;sfx('hit');shake(.18,4);hitstop(.05);tk.hits++;this.fx.push({k:'ping',t:.4});if(tk.s.on)tk.s.on(this,tk.hits);if(tk.hits>=tk.s.n)setTimeout(()=>{if(this.tk===tk)this.done();},700);}
+      else{toast('Missed.',.6);sfx('bad');}
+    },
+    move(dt,sp,lo,hi){
+      const o=this.hero,dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+      if(dx){o.tx=null;o.x+=dx*sp*dt;o.dir=dx;o.walk+=dt*9;}
+      else if(o.tx!=null){if(Math.abs(o.tx-o.x)<6)o.tx=null;else{o.dir=Math.sign(o.tx-o.x);o.x+=o.dir*sp*dt;o.walk+=dt*9;}}
+      o.x=cl(o.x,lo||60,hi||880);
+    },
+    update(dt){
+      this.t+=dt;
+      /* companions who keep at the traveller's side */
+      for(const c of this.cast){if(!c.follow)continue;const h=this.hero,tx=h.x+c.follow*(h.dir||1),dx=tx-c.x;if(Math.abs(dx)>4){const v=Math.min(Math.abs(dx),(Math.abs(dx)>60?190:140)*dt);c.x+=Math.sign(dx)*v;c.dir=Math.sign(dx);}else c.dir=h.dir||1;}this.fx.forEach(f=>f.t-=dt);this.fx=this.fx.filter(f=>f.t>0);
+      armThrow(this,dt);
+      const tk=this.tk,h=this.hero;if(!tk)return;const s=tk.s;
+      if(MX[tk.k]){MX[tk.k].update(this,tk,dt);return;}
+      if(tk.k==='wait'){tk.t-=dt;if(tk.t<=0)this.done();return;}
+      if(tk.k==='walk'){
+        this.move(dt,s.sp||150);const p=s.to[tk.n];
+        if(Math.abs(h.x-p[0])<36){tk.p+=dt/(s.stand||1.3);if(tk.p>=1){tk.p=0;if(p[2])p[2](this);tk.n++;if(tk.n>=s.to.length)this.done();}}else tk.p=Math.max(0,tk.p-dt*2);
+      }else if(tk.k==='ring'){tk.ph=(this.t/(s.per||1))%1;tk.miss=Math.max(0,(tk.miss||0)-dt);}
+      else if(tk.k==='mash'){tk.v=Math.max(0,tk.v-(s.decay||.16)*dt);}
+      else if(tk.k==='hold'){const on=keys[' ']||ptr.down;tk.v=cl(tk.v+(on?dt/(s.secs||6):-dt*.5),0,1);if(s.on)s.on(this,tk.v);if(tk.v>=1)this.done();}
+      else if(tk.k==='dodge'){
+        const ship=h.kind!=='fig';this.move(dt,s.sp||(ship?230:190),ship?90:60,ship?870:900);
+        tk.flash=Math.max(0,tk.flash-dt*2.5);tk.cd-=dt;
+        if(tk.cd<=0){tk.cd=s.rate||.9;
+          if(s.from){const ids=s.from.filter(id=>this.byId(id)),c=this.byId(ids[Math.floor(Math.random()*ids.length)]);if(c){c.throwT=.45;tk.obs.push({arc:1,x0:c.x+16*(c.dir||1),y0:FLOOR-104,x:c.x,y:FLOOR-104,tx:cl(h.x+Math.random()*190-30,80,880),t:0,d:s.fd||1,k:s.obj||'spear',r:8});}}
+          else{const nx=s.goal?cl(h.x+(Math.random()*500-80),80,880):80+Math.random()*790;tk.obs.push({x:nx,y:-30,vy:(s.vy||230)+Math.random()*60,k:s.obj||'rock',r:s.r||15});}}
+        const hy=h.kind==='fig'?FLOOR-45:(h.y||470)-20;
+        for(const o of tk.obs){
+          if(o.arc){if(o.landed){o.lt-=dt;continue;}o.t+=dt;const u=Math.min(1,o.t/o.d);o.px=o.x;o.py=o.y;o.x=o.x0+(o.tx-o.x0)*u;o.y=o.y0+(FLOOR-4-o.y0)*u-Math.sin(Math.PI*u)*(s.arcH||150);
+            if(u>=1){o.landed=1;o.lt=1.3;if(Math.abs(o.tx-h.x)<28){tk.flash=1;sfx('hurt');shake(.3,7);hitstop(.08);toast(s.hurt||'Struck!',.9);if(s.goal)h.x=Math.max(60,h.x-70);else tk.p=Math.max(0,tk.p-.3);}}continue;}
+          o.y+=o.vy*dt;if(!o.hit&&Math.abs(o.x-h.x)<(ship?46:24)&&Math.abs(o.y-hy)<(ship?30:46)){o.hit=true;tk.flash=1;sfx('hurt');shake(.3,7);hitstop(.08);toast(s.hurt||'Struck!',.9);if(s.goal)h.x=Math.max(60,h.x-70);else tk.p=Math.max(0,tk.p-.3);}}
+        tk.obs=tk.obs.filter(o=>o.arc?!(o.landed&&o.lt<=0):o.y<590);
+        if(s.goal){tk.p=cl((h.x-tk.x0)/(s.goal-tk.x0),0,1);if(h.x>=s.goal-8)this.done();}
+        else{tk.p+=dt/(s.secs||12);if(tk.p>=1)this.done();}
+      }else if(tk.k==='aim'){
+        tk.cd-=dt;tk.sh.forEach(a=>a.t-=dt);tk.sh=tk.sh.filter(a=>a.t>0);
+        const live=tk.tg.filter(q=>q.alive).length;
+        if(tk.spawned<s.n+(s.extra||0)&&live<(s.max||4)){tk.spawned++;const lo=s.rng?s.rng[0]:400,hi=s.rng?s.rng[1]:880;tk.tg.push({x:lo+Math.random()*(hi-lo),dir:Math.random()<.5?-1:1,sp:30+Math.random()*50,alive:true,fall:0,w:tk.spawned%3,lo,hi});}
+        for(const q of tk.tg){if(q.alive){q.x+=q.dir*q.sp*dt;if(q.x<q.lo||q.x>q.hi)q.dir*=-1;}else q.fall=Math.min(1,q.fall+dt*2.2);}
+      }
+    },
+    draw(){
+      const t=time,h=this.hero,tk=this.tk;
+      stageBg(this.bg,t,this.bo);
+      const list=this.cast.slice();
+      for(const c of list)drawItem(c,t);
+      if(tk&&tk.k==='aim'){
+        for(const q of tk.tg){const o=Object.assign({},q.w===0?{long:true}:q.w===1?{cloak:C.cream,beard:true}:{cloak:C.pale},{beard:true});
+          if(q.alive)fig(q.x,FLOOR,FS,Object.assign({dir:q.dir,gs:q},o,tk.s.look||{}));
+          else{g.save();g.globalAlpha=1-q.fall*.3;fig(q.x,FLOOR+2,FS,Object.assign({dir:q.dir,lie:true},o));g.restore();}}
+      }
+      const tl=tk&&MX[tk.k]&&MX[tk.k].tilt?MX[tk.k].tilt(tk):0;if(tl){g.save();g.translate(h.x,h.y||486);g.rotate(tl);g.translate(-h.x,-(h.y||486));}
+      if(h.vis!==false){
+        if(h.kind!=='fig'&&GAME.heroKinds&&GAME.heroKinds[h.kind])GAME.heroKinds[h.kind](h,t,tk,this);
+        else fig(h.x,h.y||FLOOR,h.s*FS,Object.assign({dir:h.dir,gs:h},h.o,h.act?h.act(this):{}));
+      }
+      if(tl)g.restore();
+      for(const c of list)if(c.front)drawItem(c,t);
+      if(tk)this.drawTask(tk,t);
+    },
+    drawTask(tk,t){
+      const s=tk.s,h=this.hero;
+      if(s.draw)s.draw(this,tk);
+      if(MX[tk.k]){MX[tk.k].draw(this,tk,t);return;}
+      if(tk.k==='walk'){const p=s.to[tk.n];const x=p[0],y=FLOOR-4;
+        g.save();g.translate(x,y);g.fillStyle=C.cream;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(0,-110+Math.sin(t*3)*5);g.lineTo(11,-124+Math.sin(t*3)*5);g.lineTo(0,-138+Math.sin(t*3)*5);g.lineTo(-11,-124+Math.sin(t*3)*5);g.closePath();g.fill();g.stroke();g.restore();
+        g.strokeStyle=C.cream;g.lineWidth=4;g.beginPath();g.ellipse(x,y+14,34,8,0,0,7);g.stroke();g.strokeStyle=C.red;g.lineWidth=5;g.beginPath();g.ellipse(x,y+14,34,8,0,-Math.PI/2,-Math.PI/2+tk.p*Math.PI*2);g.stroke();
+        plate(p[1],cl(x,150,810),y-150,11);
+        hint(s.hint||'Walk on',KS.move);}
+      else if(tk.k==='ring'){
+        const ph=tk.ph,inW=ph>.82||ph<.07,x=s.at?s.at[0]:h.x,y=s.at?s.at[1]:500;
+        g.strokeStyle=C.cream;g.lineWidth=3;g.beginPath();g.arc(x,y,24,0,7);g.stroke();g.strokeStyle=inW?C.red:C.ink;g.lineWidth=4;g.beginPath();g.arc(x,y,84-60*ph,0,7);g.stroke();
+        if(this.fx.length){g.fillStyle=C.cream;g.globalAlpha=.5;g.beginPath();g.arc(x,y,34,0,7);g.fill();g.globalAlpha=1;}
+        if(tk.miss>0){g.strokeStyle=C.red;g.globalAlpha=Math.min(1,tk.miss*2);g.lineWidth=6;g.beginPath();g.arc(x,y,24,0,7);g.stroke();g.globalAlpha=1;}
+        bar(W/2-80,46,160,tk.hits/s.n,C.cream);hint(s.hint||'Press as the ring closes',KS.tap);}
+      else if(tk.k==='mash'){bar(W/2-110,46,220,tk.v,C.red);hint(s.hint||'Tap quickly',KS.tap);}
+      else if(tk.k==='hold'){bar(W/2-110,46,220,tk.v,C.cream);hint(s.hint||'Hold on',KS.hold);}
+      else if(tk.k==='dodge'){
+        for(const o of tk.obs){
+          if(o.arc){if(!o.landed){g.fillStyle=C.ink;g.globalAlpha=.3;g.beginPath();g.ellipse(o.tx,FLOOR+10,16,5,0,0,7);g.fill();g.globalAlpha=1;}const a=o.landed?o.la:(o.la=Math.atan2(o.y-(o.py||o.y),o.x-(o.px||o.x)));proj(o.k,o.x,o.y,a);continue;}
+          if(GAME.OBS&&GAME.OBS[o.k])GAME.OBS[o.k](o,t);
+          else if(o.k==='bolt'){g.strokeStyle=C.cream;g.lineWidth=5;g.beginPath();g.moveTo(o.x,o.y-60);g.lineTo(o.x-8,o.y-34);g.lineTo(o.x+6,o.y-22);g.lineTo(o.x-4,o.y);g.stroke();g.strokeStyle=C.ink;g.lineWidth=1.5;g.stroke();}
+          else if(o.k==='spear'){g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();g.moveTo(o.x,o.y-50);g.lineTo(o.x,o.y);g.stroke();g.fillStyle=C.cream;g.beginPath();g.moveTo(o.x,o.y+8);g.lineTo(o.x-5,o.y-4);g.lineTo(o.x+5,o.y-4);g.fill();}
+          else{g.fillStyle=C.ink;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();inc([[o.x-o.r*.5,o.y-o.r*.3],[o.x+o.r*.1,o.y-o.r*.5]],1.3);}
+          g.fillStyle=C.ink;g.globalAlpha=.3;g.beginPath();g.ellipse(o.x,s.goal||h.kind==='fig'?FLOOR+10:520,o.r+6,5,0,0,7);g.fill();g.globalAlpha=1;}
+        if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.25;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+        bar(W/2-100,46,200,tk.p,C.cream);hint(s.hint||'Walk on',h.kind==='fig'?KS.move:KS.steer);}
+      else if(tk.k==='aim'){
+        for(const a of tk.sh){g.strokeStyle=C.cream;g.lineWidth=2.4;g.globalAlpha=a.t*4;g.beginPath();g.moveTo(a.x0,a.y0);g.lineTo(a.x1,a.y1);g.stroke();g.globalAlpha=1;}
+        const px=ptr.x,py=ptr.y;g.strokeStyle=C.red;g.lineWidth=2;g.beginPath();g.arc(px,py,12,0,7);g.moveTo(px-18,py);g.lineTo(px+18,py);g.moveTo(px,py-18);g.lineTo(px,py+18);g.stroke();
+        bar(W/2-80,46,160,tk.hits/s.n,C.cream);hint(s.hint||'Aim and loose',KS.aim);}
+    }
+  };
+}
+
+/* ---- extra mechanics: each task is {init,update,draw,tap,click,key,end,tilt} ---- */
+const MX={};
+function mhint(s,def,k){hint(s.hint||def,k||KS.tap);}
+function mbar(v,col){bar(W/2-100,46,200,v,col||C.cream);}
+function wrapT(str,x,y,w,lh,font,col){
+  str=tr(str);g.font=font||'600 17px Cinzel,Georgia,serif';g.fillStyle=col||C.cream;g.textAlign='center';g.textBaseline='alphabetic';
+  const words=str.split(' ');let line='',yy=y;
+  for(const wd of words){const t=line?line+' '+wd:wd;if(g.measureText(t).width>w&&line){g.fillText(line,x,yy);yy+=lh;line=wd;}else line=t;}
+  if(line){g.fillText(line,x,yy);yy+=lh;}
+  return yy;
+}
+function eye(x,y,open,s){g.save();g.translate(x,y);g.scale(s||1,s||1);g.strokeStyle=C.cream;g.fillStyle=C.ink;g.lineWidth=2.4;
+  if(open){g.beginPath();g.moveTo(-18,0);g.quadraticCurveTo(0,-16,18,0);g.quadraticCurveTo(0,16,-18,0);g.fill();g.stroke();g.fillStyle=C.red;g.beginPath();g.arc(0,0,6,0,7);g.fill();g.fillStyle=C.cream;g.beginPath();g.arc(-2,-2,2,0,7);g.fill();}
+  else{g.beginPath();g.moveTo(-18,0);g.quadraticCurveTo(0,10,18,0);g.stroke();for(const k of [-9,0,9]){g.beginPath();g.moveTo(k,4);g.lineTo(k*1.2,10);g.stroke();}}
+  g.restore();}
+
+/* thrown things */
+function proj(k,x,y,a){g.save();g.translate(x,y);g.rotate(a||0);g.lineCap='round';
+  if(k==='stool'){g.fillStyle=C.ink;g.fillRect(-13,-4,26,5);g.fillRect(-11,1,3,11);g.fillRect(8,1,3,11);inc([[-11,-2],[11,-2]],.9);}
+  else if(k==='hoof'){g.fillStyle=C.ink;g.beginPath();g.ellipse(0,0,8,6,0,0,7);g.fill();g.strokeStyle=C.cream;g.lineWidth=1.2;g.beginPath();g.arc(2,1,4,-1,1.4);g.stroke();}
+  else{g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();g.moveTo(-28,0);g.lineTo(24,0);g.stroke();g.fillStyle=C.cream;g.beginPath();g.moveTo(32,0);g.lineTo(22,-4.5);g.lineTo(22,4.5);g.closePath();g.fill();g.strokeStyle=C.ink;g.lineWidth=1;g.stroke();}
+  g.restore();}
+function armThrow(st,dt){for(const c of st.cast){if(c.throwT>0){c.throwT-=dt;if(!c.base)c.base=c.o;c.o=Object.assign({},c.base,{b1:-2.5,b2:.25});}else if(c.base){c.o=c.base;delete c.base;}}}
+function arcPos(f,u){const x=f.x0+(f.x1-f.x0)*u,y=f.y0+(f.y1-f.y0)*u-Math.sin(Math.PI*Math.min(1,u))*(f.h||70);return[x,y];}
+
+/* ANIM: a short scripted moment, no input */
+MX.anim={
+  init(st,s){return{p:0};},
+  update(st,tk,dt){tk.p=Math.min(1,tk.p+dt/(tk.s.secs||2));if(tk.s.f)tk.s.f(st,tk.p,dt);if(tk.p>=1)st.done();},
+  draw(st,tk,t){if(tk.s.hint)hint(tk.s.hint,[]);}
+};
+
+/* TOSS: things thrown by people in the scene, no input */
+MX.toss={
+  init(st,s){return{t:0,fl:s.list.map(q=>({from:q[0],to:q[1],y1:q[2],obj:q[3]||s.obj||'spear',at:q[4]||0,d:s.d||.75,h:s.h||60}))};},
+  update(st,tk,dt){tk.t+=dt;let all=true,last=0;
+    for(const f of tk.fl){
+      if(f.x0===undefined&&tk.t>=f.at){const c=st.byId(f.from);f.x0=c?c.x+14*(c.dir||1):800;f.y0=FLOOR-(c&&c.o&&c.o.sit?70:104);f.x1=f.to==='hero'?st.hero.x:f.to;if(c)c.throwT=.45;}
+      if(f.x0!==undefined&&!f.done){f.u=Math.min(1,(tk.t-f.at)/f.d);const p=arcPos(f,f.u);f.a=Math.atan2(p[1]-(f.py===undefined?p[1]:f.py),p[0]-(f.px===undefined?p[0]:f.px));f.px=p[0];f.py=p[1];
+        if(f.u>=1){f.done=1;f.end=tk.t;if(f.to==='hero'){sfx('hit');shake(.2,5);st.fx.push({k:'hit',t:.5});}}}
+      if(!f.done)all=false;else last=Math.max(last,f.end);}
+    if(all&&tk.t>last+1.1)st.done();},
+  draw(st,tk,t){
+    for(const f of tk.fl){if(f.x0===undefined)continue;
+      if(f.done&&f.to==='hero')proj(f.obj,f.x1+16,FLOOR-6,0);
+      else{const p=f.done?[f.x1,f.y1]:arcPos(f,f.u);proj(f.obj,p[0],p[1],f.done&&f.obj!=='spear'?0:f.a);}}
+    if(st.fx.some(x=>x.k==='hit')){g.fillStyle=C.red;g.globalAlpha=.16;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    if(tk.s.hint)hint(tk.s.hint,[]);}
+};
+
+/* DUCK: something is thrown at the hero; get his head down in time */
+MX.duck={
+  init(st,s){const tk={n:0,dk:0,rc:0,fl:null,cd:1.1,flash:0,fin:0,lie:[]};st.hero.act=()=>tk.dk>0?{sit:'crouch',carry:undefined}:{};return tk;},
+  go(tk){if(tk.dk<=0&&tk.rc<=0&&!tk.fin){tk.dk=.55;tk.rc=.9;}},
+  tap(st,tk){this.go(tk);},click(st,tk){this.go(tk);},
+  key(st,tk,k){if(k==='s'||k==='arrowdown'||k===' '||k==='e')this.go(tk);},
+  update(st,tk,dt){const s=tk.s,h=st.hero;tk.dk=Math.max(0,tk.dk-dt);tk.rc=Math.max(0,tk.rc-dt);tk.flash=Math.max(0,tk.flash-dt*2);
+    if(tk.fin>0){tk.fin-=dt;if(tk.fin<=0)st.done();return;}
+    if(!tk.fl){tk.cd-=dt;if(tk.cd<=0){const c=st.byId(s.from);tk.fl={t:0,d:s.d||.9,x0:c?c.x+14*(c.dir||1):820,y0:FLOOR-(c&&c.o&&c.o.sit?70:104),x1:h.x,y1:FLOOR-84,h:50};if(c)c.throwT=.45;}return;}
+    const f=tk.fl;f.t+=dt;const u=f.t/f.d;
+    if(!f.chk&&u>=1){f.chk=1;if(tk.dk>0){tk.n++;f.miss=1;sfx('good');}else{tk.flash=1;sfx('hurt');shake(.25,6);toast(s.hurt||'Too slow.',1.1);tk.fl=null;tk.cd=1.3;return;}}
+    if(f.miss){const p=this.pos(f,u);if(p[1]>=FLOOR-6||Math.abs(p[0]-f.x1)>260){tk.lie.push([cl(p[0],50,910),FLOOR-6]);tk.fl=null;tk.cd=1.2;if(tk.n>=(s.n||1))tk.fin=1.1;}}},
+  pos(f,u){if(u<=1)return arcPos(f,u);const dx=(f.x1-f.x0)/f.d*.9,v=u-1;return[f.x1+dx*v*f.d,f.y1+60*v+900*v*v];},
+  end(st,tk){delete st.hero.act;},
+  draw(st,tk,t){const s=tk.s;
+    for(const l of tk.lie)proj(s.obj,l[0],l[1],0);
+    if(tk.fl){const u=tk.fl.t/tk.fl.d,p=this.pos(tk.fl,u),q=this.pos(tk.fl,u+.02);proj(s.obj,p[0],p[1],s.obj==='spear'?Math.atan2(q[1]-p[1],q[0]-p[0]):u*9);}
+    if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.2;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    hint(s.hint||'Duck',KS.duck);}
+};
+
+/* STRAIT: Scylla's cliff on one side, Charybdis on the other */
+MX.strait={
+  init(st,s){return{p:0,t:0,flash:0,warn:0};},
+  update(st,tk,dt){const s=tk.s,h=st.hero;tk.t+=dt;tk.flash=Math.max(0,tk.flash-dt*2);tk.warn=Math.max(0,tk.warn-dt);
+    let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(ptr.down)dx=ptr.x>h.x?1:-1;
+    const pull=(s.pull||75)*(1+.6*Math.sin(tk.t*1.3))*(.35+(h.x-170)/520);
+    h.x=cl(h.x+(dx*200+pull)*dt,200,870);
+    if(h.x<=(s.z1||420))tk.p+=dt/(s.secs||13);
+    if(h.x>(s.danger||650)){tk.flash=1;tk.p=Math.max(0,tk.p-dt*.3);if(!tk.warn){toast(s.lose||'Too far!',1.2);tk.warn=1.6;}}
+    if(tk.p>=1)st.done();},
+  draw(st,tk,t){const s=tk.s,z0=s.z0||215,z1=s.z1||420;
+    g.save();g.strokeStyle=C.cream;g.globalAlpha=.55;g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.moveTo(z0,420);g.lineTo(z0,548);g.moveTo(z1,420);g.lineTo(z1,548);g.stroke();g.restore();
+    if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.16;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    mbar(tk.p,C.cream);mhint(s,'Keep close under the cliff',KS.steer);}
+};
+
+/* ROW: alternate A and D to the beat */
+MX.row={
+  init(st,s){const h=st.hero;h.o=Object.assign({},h.o,{still:false});return{bt:0,hits:0,last:-1,flash:0,x0:h.x,x1:s.to||h.x+380};},
+  update(st,tk,dt){const s=tk.s,per=s.per||.85,h=st.hero;tk.bt+=dt;tk.flash=Math.max(0,tk.flash-dt*3);
+    h.o.oar=tk.bt/per*Math.PI;const tx=tk.x0+(tk.x1-tk.x0)*(tk.hits/s.n);h.x+=(tx-h.x)*Math.min(1,dt*3);},
+  side(bi){return bi%2?-1:1;},
+  press(st,tk,side){const per=tk.s.per||.85,bi=Math.round(tk.bt/per);
+    if(bi>=1&&Math.abs(tk.bt-bi*per)<per*.24&&bi!==tk.last&&(side===0||side===this.side(bi))){
+      tk.last=bi;tk.hits++;sfx('good');st.fx.push({k:'ping',t:.4});if(tk.hits>=tk.s.n)st.done();}
+    else{tk.flash=1;toast(tk.s.miss||'Out of time.',.7);sfx('bad');}},
+  tap(st,tk){this.press(st,tk,0);},
+  click(st,tk,x){this.press(st,tk,x<W/2?-1:1);},
+  key(st,tk,k){if(k==='a'||k==='arrowleft')this.press(st,tk,-1);else if(k==='d'||k==='arrowright')this.press(st,tk,1);else if(k==='e'||k===' ')this.press(st,tk,0);},
+  end(st,tk){st.hero.o=Object.assign({},st.hero.o,{still:true});delete st.hero.o.oar;},
+  draw(st,tk,t){const s=tk.s,per=s.per||.85,ph=(tk.bt/per)%1,bi=Math.round(tk.bt/per);
+    const inW=bi>=1&&Math.abs(tk.bt-bi*per)<per*.24&&bi!==tk.last;
+    const cur=inW?bi:Math.floor(tk.bt/per)+1,sd=this.side(cur),y=H-118;
+    for(const q of [-1,1]){const x=W/2+q*170;g.strokeStyle=C.cream;g.lineWidth=3;g.globalAlpha=q===sd?1:.35;g.beginPath();g.arc(x,y,24,0,7);g.stroke();
+      if(q===sd){g.strokeStyle=inW?C.red:C.ink;g.lineWidth=4;g.beginPath();g.arc(x,y,inW?30:84-60*ph,0,7);g.stroke();}
+      g.globalAlpha=1;txt(q<0?'A':'D',x,y+8,22,C.cream);}
+    if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.18;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    mbar(tk.hits/s.n,C.cream);mhint(s,'ROW TO THE BEAT  ·  A / D IN TURN');}
+};
+
+/* BOW: hold to draw, let go in the green; optional aim line */
+MX.bow={
+  init(st,s){return{v:0,prev:false,hits:0,flash:0,sh:null,fin:0};},
+  update(st,tk,dt){const s=tk.s,on=keys[' ']||ptr.down;tk.flash=Math.max(0,tk.flash-dt*2.4);
+    if(tk.sh){tk.sh.t-=dt;if(tk.sh.t<=0)tk.sh=null;}
+    if(tk.fin>0){tk.fin-=dt;if(tk.fin<=0)st.done();return;}
+    if(on&&!tk.sh)tk.v=Math.min(1,tk.v+(s.rate||.8)*dt);
+    else if(tk.prev&&!on&&tk.v>.06){
+      const lo=s.lo||.6,hi=s.hi||.88,aimOk=!s.aimY||Math.abs(ptr.y-s.aimY[0])<s.aimY[1];
+      if(tk.v>=lo&&tk.v<=hi&&aimOk){tk.hits++;sfx('shoot');sfx('hit');tk.sh={t:.45};st.fx.push({k:'ping',t:.4});if(tk.hits>=s.n)tk.fin=.7;}
+      else{toast(!aimOk?'Mind your aim.':tk.v<lo?'Draw further.':'Too far.',.9);sfx('bad');tk.flash=1;}
+      tk.v=0;}
+    else if(!on)tk.v=Math.max(0,tk.v-dt*2);
+    tk.prev=on;},
+  draw(st,tk,t){const s=tk.s,h=st.hero,lo=s.lo||.6,hi=s.hi||.88,bx=W/2-130,by=H-96;
+    const hx=h.x+18,hy=FLOOR-62;
+    if(s.aimY){g.strokeStyle=C.cream;g.globalAlpha=.55;g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(hx+20,s.aimY[0]);g.lineTo(W-50,s.aimY[0]);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+      g.fillStyle=C.cream;g.globalAlpha=.12;g.fillRect(hx+20,s.aimY[0]-s.aimY[1],W-70-hx,s.aimY[1]*2);g.globalAlpha=1;
+      const px=ptr.x,py=ptr.y;g.strokeStyle=C.red;g.lineWidth=2;g.beginPath();g.arc(px,py,11,0,7);g.moveTo(px-17,py);g.lineTo(px+17,py);g.moveTo(px,py-17);g.lineTo(px,py+17);g.stroke();}
+    g.strokeStyle=C.ink;g.lineWidth=4;g.beginPath();g.arc(hx+8,hy,34,-1.15,1.15);g.stroke();
+    const pull=tk.v*18;g.lineWidth=1.8;g.beginPath();g.moveTo(hx+8+Math.cos(-1.15)*34,hy+Math.sin(-1.15)*34);g.lineTo(hx+8-pull,hy);g.lineTo(hx+8+Math.cos(1.15)*34,hy+Math.sin(1.15)*34);g.stroke();
+    if(!tk.sh){g.strokeStyle=C.cream;g.lineWidth=2.4;g.beginPath();g.moveTo(hx+8-pull,hy);g.lineTo(hx+44-pull,hy);g.stroke();}
+    else{const f=1-tk.sh.t/.45;g.strokeStyle=C.cream;g.lineWidth=2.4;g.beginPath();g.moveTo(hx+30+f*(W-hx-90),s.aimY?s.aimY[0]:hy);g.lineTo(hx+66+f*(W-hx-90),s.aimY?s.aimY[0]:hy);g.stroke();}
+    g.fillStyle=C.ink;g.fillRect(bx,by,260,14);g.fillStyle=C.cream;g.globalAlpha=.4;g.fillRect(bx+260*lo,by,260*(hi-lo),14);g.globalAlpha=1;
+    g.fillStyle=tk.v>=lo&&tk.v<=hi?C.red:C.cream;g.fillRect(bx+2,by+2,256*tk.v,10);g.strokeStyle=C.cream;g.lineWidth=1.2;g.strokeRect(bx,by,260,14);
+    if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.16;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    mbar(tk.hits/s.n,C.cream);mhint(s,'Draw, and let go inside the pale band',KS.hold);}
+};
+
+/* THROW: hold to charge, release; land in the marked ground */
+MX.throw={
+  init(st,s){return{v:0,dir:1,prev:false,hits:0,fl:null,fin:0,mark:null};},
+  update(st,tk,dt){const s=tk.s,on=keys[' ']||ptr.down,h=st.hero;
+    if(tk.fin>0){tk.fin-=dt;if(tk.fin<=0)st.done();return;}
+    if(tk.fl){tk.fl.t+=dt;if(tk.fl.t>=tk.fl.d){const lx=tk.fl.x1,ok=lx>=s.at[0]&&lx<=s.at[1];tk.mark=lx;
+      if(ok){tk.hits++;sfx('hit');st.fx.push({k:'ping',t:.4});if(s.on)s.on(st,tk.hits);if(tk.hits>=s.n)tk.fin=.8;}
+      else{toast(lx<s.at[0]?'Too short.':'Too far.',.9);sfx('bad');}
+      tk.fl=null;}return;}
+    if(on){tk.v+=tk.dir*(s.rate||1.1)*dt;if(tk.v>=1){tk.v=1;tk.dir=-1;}if(tk.v<=0){tk.v=0;tk.dir=1;}}
+    else if(tk.prev&&tk.v>.04){const x1=h.x+60+tk.v*(s.maxd||620);tk.fl={t:0,d:.75,x0:h.x+20,x1};tk.v=0;tk.dir=1;sfx('shoot');}
+    else{tk.v=0;tk.dir=1;}
+    tk.prev=on;},
+  draw(st,tk,t){const s=tk.s,h=st.hero,gy=FLOOR+8;
+    g.fillStyle=C.cream;g.globalAlpha=.3;g.fillRect(s.at[0],gy-10,s.at[1]-s.at[0],10);g.globalAlpha=1;
+    g.strokeStyle=C.cream;g.lineWidth=3;g.beginPath();g.moveTo(s.at[0],gy-24);g.lineTo(s.at[0],gy);g.lineTo(s.at[1],gy);g.lineTo(s.at[1],gy-24);g.stroke();
+    if(tk.mark!=null){g.fillStyle=C.red;g.beginPath();g.arc(tk.mark,gy-3,5,0,7);g.fill();}
+    if(tk.fl){const f=tk.fl.t/tk.fl.d,x=tk.fl.x0+(tk.fl.x1-tk.fl.x0)*f,y=FLOOR-70-Math.sin(f*Math.PI)*(s.arc||150);
+      g.fillStyle=C.ink;g.strokeStyle=C.cream;g.lineWidth=1.6;
+      if(s.obj==='spear'){g.save();g.translate(x,y);g.rotate(Math.atan2(Math.cos(f*Math.PI)*-(s.arc||150)*Math.PI,tk.fl.x1-tk.fl.x0)*.6);g.lineWidth=3;g.strokeStyle=C.ink;g.beginPath();g.moveTo(-26,0);g.lineTo(26,0);g.stroke();g.fillStyle=C.cream;g.beginPath();g.moveTo(32,0);g.lineTo(22,-5);g.lineTo(22,5);g.fill();g.restore();}
+      else{g.beginPath();g.ellipse(x,y,13,6,f*9,0,7);g.fill();g.stroke();}}
+    const bx=W/2-130,by=H-96;g.fillStyle=C.ink;g.fillRect(bx,by,260,14);g.fillStyle=C.red;g.fillRect(bx+2,by+2,256*tk.v,10);g.strokeStyle=C.cream;g.lineWidth=1.2;g.strokeRect(bx,by,260,14);
+    mbar(tk.hits/s.n,C.cream);mhint(s,'Charge, and let go to throw',KS.hold);}
+};
+
+/* TUG: haul against a steady pull */
+MX.tug={
+  init(st,s){return{v:.45,t:0,flash:0};},
+  tap(st,tk){const s=tk.s;tk.v=Math.min(1,tk.v+(s.gain||.085));sfx('tick');if(tk.v>=(s.cap||1))st.done();},
+  key(st,tk,k){if(k==='a'||k==='d'||k==='e'||k===' '||k==='arrowleft'||k==='arrowright'){if(tk.lk!==k||k===' '||k==='e'){tk.lk=k;this.tap(st,tk);}else{tk.flash=.6;}}},
+  update(st,tk,dt){const s=tk.s;tk.t+=dt;tk.flash=Math.max(0,tk.flash-dt*2);
+    tk.v-=((s.pull||.2)*(1+.5*Math.sin(tk.t*1.9)+.25*Math.sin(tk.t*4.3)))*dt;
+    if(tk.v<=0){tk.v=.25;toast(s.lose||'It drags you back!',.9);sfx('bad');tk.flash=1;}},
+  draw(st,tk,t){const s=tk.s,h=st.hero,x0=h.x+24,x1=s.foe||h.x+300,y=FLOOR-62;
+    const mx=x1+(x0-x1)*(1-tk.v)*1+(0);const px=x1-(x1-x0)*tk.v;
+    g.strokeStyle=C.ink;g.lineWidth=6;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo((x0+x1)/2,y+16-tk.v*14+Math.sin(t*10)*tk.flash*4,x1,y);g.stroke();
+    g.strokeStyle=C.cream;g.lineWidth=1.4;g.beginPath();g.moveTo(x0,y-1);g.quadraticCurveTo((x0+x1)/2,y+15-tk.v*14,x1,y-1);g.stroke();
+    g.fillStyle=C.red;g.beginPath();g.moveTo(px,y-6);g.lineTo(px,y-34);g.lineTo(px+(px<(x0+x1)/2?-1:1)*-16,y-27);g.lineTo(px,y-20);g.closePath();g.fill();g.strokeStyle=C.ink;g.lineWidth=1.4;g.stroke();
+    mbar(tk.v,C.red);mhint(s,'Haul',KS.tap);}
+};
+
+/* ROPE: drag along the knots in order */
+MX.rope={
+  init(st,s){let p=s.pts;if(!p){const cx=(s.at||[480,330])[0],cy=(s.at||[480,330])[1];p=[];for(let i=0;i<7;i++)p.push([cx-210+i*70,cy+Math.sin(i*1.25)*(s.amp||55)*(i%2?1:-1)]);}
+    return{pts:p,n:0,flash:0};},
+  update(st,tk,dt){const s=tk.s,on=ptr.down||keys[' '],r=s.r||26;tk.flash=Math.max(0,tk.flash-dt*2);
+    if(on&&tk.n<tk.pts.length){const q=tk.pts[tk.n];if(Math.hypot(ptr.x-q[0],ptr.y-q[1])<r){tk.n++;sfx('tick');if(tk.n>=tk.pts.length)st.done();}}},
+  draw(st,tk,t){const s=tk.s,P=tk.pts;
+    g.strokeStyle=C.cream;g.globalAlpha=.55;g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+    if(tk.n>1){g.strokeStyle=C.ink;g.lineWidth=9;g.lineCap='round';g.beginPath();for(let i=0;i<tk.n;i++)i?g.lineTo(P[i][0],P[i][1]):g.moveTo(P[i][0],P[i][1]);g.stroke();
+      g.strokeStyle=C.red;g.lineWidth=5;g.stroke();g.lineCap='butt';}
+    P.forEach((q,i)=>{g.fillStyle=i<tk.n?C.red:C.ink;g.strokeStyle=C.cream;g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],i<tk.n?8:7,0,7);g.fill();g.stroke();});
+    if(tk.n<P.length){const q=P[tk.n];g.strokeStyle=C.cream;g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],(s.r||26)+Math.sin(t*5)*3,0,7);g.stroke();}
+    const px=ptr.x,py=ptr.y;g.strokeStyle=C.red;g.lineWidth=2;g.beginPath();g.arc(px,py,10,0,7);g.stroke();
+    mbar(tk.n/P.length,C.red);mhint(s,'Drag the rope from knot to knot',KS.drag);}
+};
+
+/* BALANCE: keep the raft level */
+MX.bal={
+  init(st,s){return{a:0,w:0,t:0,p:0,flash:0};},
+  tilt(tk){return tk.a*.8;},
+  update(st,tk,dt){const s=tk.s;tk.t+=dt;tk.flash=Math.max(0,tk.flash-dt*2);
+    let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(ptr.down)dx=ptr.x>W/2?1:-1;
+    const gust=(Math.sin(tk.t*1.3)*.9+Math.sin(tk.t*2.9+1)*.6+Math.sin(tk.t*.7+2)*.5)*(s.force||1.5);
+    tk.w+=(gust+dx*4.2)*dt;tk.w*=1-1.8*dt;tk.a+=tk.w*dt;
+    if(Math.abs(tk.a)>.55){tk.a*=.3;tk.w=0;tk.flash=1;tk.p=Math.max(0,tk.p-.2);toast(s.lose||'The raft lurches!',.9);sfx('hurt');shake(.25,6);}
+    else if(Math.abs(tk.a)<.4)tk.p+=dt/(s.secs||14);
+    if(tk.p>=1)st.done();},
+  draw(st,tk,t){const s=tk.s,cx=W/2,cy=128;
+    g.strokeStyle=C.cream;g.lineWidth=3;g.beginPath();g.arc(cx,cy,60,Math.PI*1.2,Math.PI*1.8);g.stroke();
+    g.strokeStyle=C.cream;g.globalAlpha=.4;g.lineWidth=10;g.beginPath();g.arc(cx,cy,60,Math.PI*1.5-.4*1.0,Math.PI*1.5+.4*1.0);g.stroke();g.globalAlpha=1;
+    const an=-Math.PI/2+tk.a*1.0;g.strokeStyle=Math.abs(tk.a)<.4?C.cream:C.red;g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(an)*60,cy+Math.sin(an)*60);g.stroke();
+    g.fillStyle=C.cream;g.beginPath();g.arc(cx,cy,5,0,7);g.fill();
+    if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.2;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    mbar(tk.p,C.cream);mhint(s,'Keep the raft level',KS.steer);}
+};
+
+/* TRACE: follow the thread with the pointer */
+MX.trace={
+  init(st,s){const N=70,P=[];for(let i=0;i<N;i++){const u=i/(N-1);P.push([210+u*540,300+Math.sin(u*Math.PI*3+(s.ph||0))*(s.amp||85)]);}
+    if(s.rev)P.reverse();return{P,i:0,flash:0};},
+  update(st,tk,dt){const on=ptr.down||keys[' '],P=tk.P;tk.flash=Math.max(0,tk.flash-dt*2);
+    if(on){let n=0;while(tk.i<P.length&&n<4&&Math.hypot(ptr.x-P[tk.i][0],ptr.y-P[tk.i][1])<(tk.s.tol||34)){tk.i++;n++;}
+      if(tk.i>=P.length-1)st.done();}},
+  draw(st,tk,t){const s=tk.s,P=tk.P;
+    g.fillStyle=C.ink;g.globalAlpha=.88;g.fillRect(150,170,660,260);g.globalAlpha=1;g.strokeStyle=C.cream;g.lineWidth=2;g.strokeRect(150,170,660,260);inc([[158,178],[802,178]],1);inc([[158,422],[802,422]],1);
+    g.strokeStyle=C.cream;g.globalAlpha=.2;g.lineWidth=1.4;for(let x=170;x<=790;x+=16){g.beginPath();g.moveTo(x,178);g.lineTo(x,422);g.stroke();}g.globalAlpha=1;
+    g.strokeStyle=C.cream;g.globalAlpha=.6;g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+    const un=!!s.rev;
+    g.lineWidth=7;g.lineCap='round';
+    if(!un){if(tk.i>1){g.strokeStyle=C.red;g.beginPath();for(let i=0;i<tk.i;i++)i?g.lineTo(P[i][0],P[i][1]):g.moveTo(P[i][0],P[i][1]);g.stroke();}}
+    else{g.strokeStyle=C.red;g.beginPath();for(let i=tk.i;i<P.length;i++)i>tk.i?g.lineTo(P[i][0],P[i][1]):g.moveTo(P[i][0],P[i][1]);g.stroke();}
+    g.lineCap='butt';
+    const q=P[Math.min(tk.i,P.length-1)];g.fillStyle=C.cream;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.ellipse(q[0],q[1],12,5,0,0,7);g.fill();g.stroke();
+    const px=ptr.x,py=ptr.y;g.strokeStyle=C.red;g.lineWidth=2;g.beginPath();g.arc(px,py,10,0,7);g.stroke();
+    mbar(tk.i/P.length,C.red);mhint(s,'Follow the thread',KS.drag);}
+};
+
+/* PICK: choose the right sign */
+MX.pick={
+  init(st,s){return{sel:0,bad:[],ok:-1,fin:0};},
+  choose(st,tk,i){if(tk.ok>=0||tk.bad.includes(i))return;const s=tk.s;
+    if(i===s.ok){tk.ok=i;sfx('good');st.fx.push({k:'ping',t:.4});tk.fin=.9;}
+    else{tk.bad.push(i);sfx('bad');toast(s.miss||'Not that one.',.9);}},
+  update(st,tk,dt){if(tk.ok>=0){tk.fin-=dt;if(tk.fin<=0)st.done();}},
+  key(st,tk,k){const n=tk.s.opts.length;
+    if(/^[1-9]$/.test(k)&&+k<=n)this.choose(st,tk,+k-1);
+    else if(k==='arrowup'||k==='arrowleft'||k==='a')tk.sel=(tk.sel+n-1)%n;
+    else if(k==='arrowdown'||k==='arrowright'||k==='d')tk.sel=(tk.sel+1)%n;
+    else if(k==='enter'||k===' '||k==='e')this.choose(st,tk,tk.sel);},
+  box(i,n){return[200,262+i*62,560,48];},
+  click(st,tk,x,y){const n=tk.s.opts.length;for(let i=0;i<n;i++){const b=this.box(i,n);if(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3]){tk.sel=i;this.choose(st,tk,i);return;}}},
+  draw(st,tk,t){const s=tk.s,n=s.opts.length;
+    g.fillStyle=C.ink;g.globalAlpha=.9;g.fillRect(170,140,620,150+n*62);g.globalAlpha=1;g.strokeStyle=C.cream;g.lineWidth=2;g.strokeRect(170,140,620,150+n*62);inc([[178,148],[782,148]],1);
+    wrapT(s.q,W/2,196,560,26,'600 18px Cinzel,Georgia,serif',C.cream);
+    for(let i=0;i<n;i++){const b=this.box(i,n),bad=tk.bad.includes(i),good=tk.ok===i,hv=tk.sel===i;
+      g.fillStyle=good?C.red:C.bg2;g.globalAlpha=bad?.35:1;g.fillRect(b[0],b[1],b[2],b[3]);g.strokeStyle=hv&&!bad?C.cream:C.ink;g.lineWidth=hv?3:1.5;g.strokeRect(b[0],b[1],b[2],b[3]);
+      g.fillStyle=C.cream;g.font='600 15px Cinzel,Georgia,serif';g.textAlign='left';g.textBaseline='middle';g.fillText((i+1)+'.  '+tr(s.opts[i]),b[0]+16,b[1]+b[3]/2+1);g.textBaseline='alphabetic';g.globalAlpha=1;}
+    mhint(s,'CHOOSE  ·  CLICK, OR 1 2 3');}
+};
+
+/* LYRE: strike the notes as they reach the line */
+MX.lyre={
+  init(st,s){const n=s.n||18,seq=[];let r=s.seed||7;for(let i=0;i<n;i++){r=(r*1103515245+12345)&0x7fffffff;seq.push((r>>8)%3);}
+    return{seq,t:-1.2,hits:0,res:[],run:0,flash:0,idx0:0};},
+  LX:[W/2-130,W/2,W/2+130],
+  hit(st,tk,lane){const s=tk.s,sp=s.gap||.62,fall=1.5;
+    for(let i=0;i<tk.seq.length;i++){const tt=i*sp;if(tk.res[i]!==undefined)continue;const d=tk.t-tt;
+      if(tk.seq[i]===lane&&Math.abs(d)<.2){tk.res[i]=1;tk.hits++;sfx('good');tk.flash=1;return;}}
+    sfx('bad');},
+  key(st,tk,k){const m={a:0,arrowleft:0,s:1,arrowdown:1,d:2,arrowright:2}[k];if(m!==undefined)this.hit(st,tk,m);},
+  click(st,tk,x){const L=this.LX;let b=0;for(let i=1;i<3;i++)if(Math.abs(x-L[i])<Math.abs(x-L[b]))b=i;this.hit(st,tk,b);},
+  update(st,tk,dt){const s=tk.s,sp=s.gap||.62,need=Math.ceil(tk.seq.length*(s.need||.6));tk.t+=dt;tk.flash=Math.max(0,tk.flash-dt*4);
+    for(let i=0;i<tk.seq.length;i++)if(tk.res[i]===undefined&&tk.t-i*sp>.24)tk.res[i]=0;
+    if(tk.hits>=need){st.done();return;}
+    if(tk.t>tk.seq.length*sp+.5){tk.t=-1.2;tk.hits=0;tk.res=[];toast('The song begins again.',1.4);}},
+  draw(st,tk,t){const s=tk.s,sp=s.gap||.62,fall=1.5,y0=96,y1=H-150,L=this.LX,need=Math.ceil(tk.seq.length*(s.need||.6));
+    g.fillStyle=C.ink;g.globalAlpha=.7;g.fillRect(L[0]-80,60,L[2]-L[0]+160,y1-30);g.globalAlpha=1;g.strokeStyle=C.cream;g.lineWidth=2;g.strokeRect(L[0]-80,60,L[2]-L[0]+160,y1-30);
+    for(const x of L){g.strokeStyle=C.cream;g.globalAlpha=.5;g.lineWidth=1.6;g.beginPath();g.moveTo(x,y0-20);g.lineTo(x,y1+10);g.stroke();g.globalAlpha=1;}
+    g.strokeStyle=C.cream;g.lineWidth=3;g.beginPath();g.moveTo(L[0]-70,y1);g.lineTo(L[2]+70,y1);g.stroke();
+    for(let k=0;k<3;k++){g.strokeStyle=tk.flash>0?C.red:C.cream;g.lineWidth=3;g.beginPath();g.arc(L[k],y1,22,0,7);g.stroke();txt(['A','S','D'][k],L[k],y1+44,16,C.cream);}
+    for(let i=0;i<tk.seq.length;i++){const d=tk.t-i*sp,f=1+d/fall;if(f<0||f>1.2||tk.res[i]===1)continue;const y=y0+(y1-y0)*f;
+      g.globalAlpha=tk.res[i]===0?.3:1;g.fillStyle=C.cream;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.arc(L[tk.seq[i]],y,14,0,7);g.fill();g.stroke();g.globalAlpha=1;}
+    mbar(tk.hits/need,C.red);mhint(s,'STRIKE THE STRINGS AS THE NOTES REACH THE LINE  ·  A S D');}
+};
+
+/* SNEAK: move only while the watchers look away */
+MX.sneak={
+  init(st,s){const h=st.hero;return{p:0,t:0,al:0,flash:0,x0:h.x,x1:s.to||h.x+420,spot:0};},
+  update(st,tk,dt){const s=tk.s,h=st.hero,per=(s.watch||2)+(s.rest||1.6);tk.t+=dt;tk.flash=Math.max(0,tk.flash-dt*2);
+    tk.watch=(tk.t%per)<(s.watch||2);
+    const mv=keys.d||keys.arrowright||keys[' ']||ptr.down;
+    if(mv){tk.p=Math.min(1,tk.p+dt/(s.secs||13));if(tk.watch)tk.al+=dt*2.2;}
+    else tk.al=Math.max(0,tk.al-dt*1.2);
+    if(!tk.watch)tk.al=Math.max(0,tk.al-dt*.8);
+    if(tk.al>=.8){tk.al=0;tk.p=Math.max(0,tk.p-.22);tk.flash=1;toast(s.seen||'Seen! Back.',.9);sfx('hurt');shake(.25,6);}
+    h.x+=(tk.x0+(tk.x1-tk.x0)*tk.p-h.x)*Math.min(1,dt*6);
+    if(tk.p>=1)st.done();},
+  draw(st,tk,t){const s=tk.s,gx=s.gx||760,gy=s.gy||468;
+    if(s.watcher)s.watcher(gx,gy,t);
+    eye(gx,gy-110,tk.watch,1.3);
+    g.fillStyle=C.ink;g.fillRect(gx-34,gy-84,68,8);g.fillStyle=tk.al>.5?C.red:C.cream;g.fillRect(gx-32,gy-82,64*Math.min(1,tk.al/.8),4);
+    if(tk.flash>0){g.fillStyle=C.red;g.globalAlpha=tk.flash*.2;g.fillRect(26,26,908,548);g.globalAlpha=1;}
+    mbar(tk.p,C.cream);mhint(s,'GO ON ONLY WHILE THEIR EYES ARE SHUT  ·  HOLD D OR SPACE');}
+};
+/* ================= EPISODES: BOOKS I–VIII ================= */
+/* ---------- Os Lusíadas: drawn and coloured like a chart of the 1500s ---------- */
+const PL={ink:'#3a2414',sea:'#9fc0b2',seaD:'#7fa898',seaN:'#3e5a5e',foam:'#f6efdc',sand:'#e2cc94',sandD:'#c9ae6e',land:'#c9b27a',landD:'#a8905a',green:'#6a8a4a',greenD:'#4a6a34',
+  red:'#a8261c',redD:'#7a1a12',gold:'#c8962c',goldL:'#e6c060',wood:'#7a4a24',woodD:'#5a3418',sail:'#f6efdc',stone:'#e2d6bc',stoneD:'#b8a884',rock:'#8a6a44',rockD:'#5e4628',giant:'#9a8a70',giant2:'#5e5240',night:'#1e2a3a',cloud:'#d8ccb0',cloudD:'#7a7062'};
+function sh(pts,col,ow){FIGM.curve(pts,true);if(col){g.fillStyle=col;g.fill();}if(ow!==0){g.strokeStyle=PL.ink;g.lineWidth=ow||1.2;g.lineJoin='round';g.stroke();}}
+function ln(pts,w,col){FIGM.curve(pts,false);g.strokeStyle=col||PL.ink;g.lineWidth=w||1;g.lineCap='round';g.stroke();}
+function el(x,y,rx,ry,col,ow,a){g.beginPath();g.ellipse(x,y,rx,ry,a||0,0,7);if(col){g.fillStyle=col;g.fill();}if(ow!==0){g.strokeStyle=PL.ink;g.lineWidth=ow||1.1;g.stroke();}}
+const R1=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v);};
+/* the chart's sea: flat colour, short wave strokes, rhumb lines from a rose */
+function chartSea(y0,y1,t,col,rose,night){g.fillStyle=col||PL.sea;g.fillRect(26,y0,908,y1-y0);
+  if(rose){g.save();g.beginPath();g.rect(26,y0,908,y1-y0);g.clip();for(let i=0;i<32;i++){const a=i/32*Math.PI*2;g.strokeStyle=i%4?'rgba(90,60,30,.22)':(i%8?'rgba(168,38,28,.35)':'rgba(40,70,40,.35)');g.lineWidth=.8;g.beginPath();g.moveTo(rose[0],rose[1]);g.lineTo(rose[0]+Math.cos(a)*1500,rose[1]+Math.sin(a)*1500);g.stroke();}g.restore();}
+  g.strokeStyle=night?'rgba(220,230,230,.35)':PL.foam;g.lineWidth=1.4;
+  for(let r=0;r<Math.floor((y1-y0)/22);r++){const y=y0+14+r*22;for(let x=26+((r%2)*24+t*8)%48-48;x<934;x+=48){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-5,x+12,y);g.moveTo(x+14,y+2);g.quadraticCurveTo(x+20,y-3,x+26,y+2);g.stroke();}}}
+function rose(x,y,r){for(let i=0;i<8;i++){const a=i/8*Math.PI*2-Math.PI/2,l=i%2?r*.6:r;sh([[x,y],[x+Math.cos(a-.2)*l*.3,y+Math.sin(a-.2)*l*.3],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(a+.2)*l*.3,y+Math.sin(a+.2)*l*.3]],i%2?PL.red:PL.gold,.8);}
+  el(x,y,5,5,PL.gold,.8);sh([[x-4,y-r-4],[x,y-r-14],[x+4,y-r-4]],PL.red,.8);}
+function nau(x,y,s,d,t,o){o=o||{};g.save();g.translate(x,y+Math.sin(t*1.4+x)*2);g.rotate(o.tilt||0);g.scale((d||1)*s,s);
+  /* heading the way it faces: bow forward, high stern castle behind */
+  const mast=(mx,top,w)=>ln([[mx,-28],[mx,top]],w,PL.woodD);
+  mast(40,-150,3);mast(-8,-178,3.6);mast(-56,-128,2.6);
+  ln([[92,-56],[40,-140],[-8,-170],[-56,-120],[-84,-52]],.7);
+  const fur=o.furled;
+  const sq=(mx,top,w,h)=>{if(fur){ln([[mx-w/2,top+4],[mx+w/2,top+4]],3,PL.sail);return;}const b=Math.sin(t*2+mx)*1.5;
+    sh([[mx-w/2,top],[mx+w/2,top],[mx+w/2+6+b,top+h*.5],[mx+w/2,top+h],[mx-w/2,top+h],[mx-w/2+6+b,top+h*.5]],PL.sail);
+    const cx=mx+3,cy=top+h*.52,a=h*.3;sh([[cx-a*.3,cy-a],[cx+a*.3,cy-a],[cx+a*.15,cy-a*.25],[cx+a,cy-a*.3],[cx+a,cy+a*.3],[cx+a*.15,cy+a*.15],[cx+a*.3,cy+a],[cx-a*.3,cy+a],[cx-a*.15,cy+a*.15],[cx-a,cy+a*.3],[cx-a,cy-a*.3],[cx-a*.15,cy-a*.25]],PL.red,.7);
+    g.fillStyle=PL.sail;g.fillRect(cx-1.2,cy-a*.62,2.4,a*1.24);g.fillRect(cx-a*.62,cy-1.2,a*1.24,2.4);};
+  sq(40,-138,52,64);sq(-8,-166,70,84);sq(-8,-76,56,30);
+  if(!fur)sh([[-56,-124],[-96,-58],[-56,-56]],PL.sail);
+  sh([[96,-46],[76,-30],[60,-10],[20,0],[-40,0],[-74,-14],[-92,-58],[-64,-60],[-60,-40],[56,-40],[72,-52]],PL.wood);
+  sh([[70,-40],[-60,-40],[-60,-30],[62,-28]],PL.woodD,1);for(let k=0;k<7;k++)el(44-k*16,-34,2.4,2.4,PL.ink,0);
+  ln([[96,-46],[120,-58]],2,PL.woodD);
+  sh([[-8,-178],[-26,-184],[-22,-176],[-30,-170],[-8,-172]],PL.red,.8);
+  g.restore();}
+function batel(x,y,s,d,t){g.save();g.translate(x,y+Math.sin(t*2+x)*1.5);g.scale((d||1)*s,s);sh([[-44,-14],[44,-16],[36,0],[-36,0]],PL.wood);ln([[-30,-8],[30,-9]],1,PL.ink);ln([[-10,-10],[-30,14]],1.6,PL.woodD);ln([[14,-11],[-4,14]],1.6,PL.woodD);g.restore();}
+/* the hermitage on the beach at Belém, from which they set out */
+function capela(x,y,s){g.save();g.translate(x,y);g.scale(s,s);sh([[-50,0],[-50,-70],[0,-104],[50,-70],[50,0]],PL.stone);sh([[-16,0],[-16,-40],[0,-54],[16,-40],[16,0]],PL.woodD);
+  ln([[0,-104],[0,-128]],2.4);ln([[-8,-120],[8,-120]],2.4);sh([[-56,-68],[0,-108],[56,-68],[50,-64],[0,-98],[-50,-64]],PL.red);g.restore();}
+function cloudMass(cx,cy,w,h,t,dark){for(let i=0;i<16;i++){const a=R1(i+3),x=cx+(a-.5)*w+Math.sin(t*.3+i)*6,y=cy+(R1(i+30)-.5)*h,rr=26+R1(i+60)*36;el(x,y,rr*1.3,rr,dark?(i%3?PL.cloudD:'#5a5248'):(i%3?PL.cloud:'#efe6d0'),.9);}}
+/* Adamastor: a giant out of the storm-cloud, his flesh turning to the rock of the Cape */
+function adamastor(x,y,s,t,fade){g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha=fade===undefined?1:fade;
+  cloudMass(0,-150,520,200,t,true);
+  sh([[-150,60],[-140,-30],[-100,-80],[-40,-104],[30,-112],[90,-88],[120,-40],[136,50],[70,100],[-80,110]],PL.giant2);
+  const ar=Math.sin(t*1.2)*.04;g.save();g.translate(60,-90);g.rotate(ar);
+  sh([[-10,10],[24,-46],[50,-108],[66,-150],[90,-152],[88,-126],[62,-80],[38,-20],[22,26]],PL.giant);
+  sh([[60,-148],[66,-176],[78,-180],[84,-166],[96,-178],[104,-166],[98,-142],[82,-136]],PL.giant);g.restore();
+  sh([[-46,-190],[-12,-222],[34,-224],[64,-200],[74,-170],[92,-148],[80,-140],[82,-128],[74,-120],[72,-104],[50,-92],[12,-88],[-30,-104],[-50,-140]],PL.giant);
+  /* crisp hair full of earth, squalid beard, sunken eyes, black mouth */
+  sh([[-58,-150],[-50,-202],[-14,-238],[36,-240],[72,-214],[50,-220],[12,-212],[-18,-188],[-28,-148],[-38,-100],[-66,-88],[-74,-120]],PL.giant2);
+  sh([[24,-120],[62,-120],[80,-112],[76,-76],[54,-38],[28,-26],[16,-58],[6,-92]],PL.giant2);
+  for(let k=0;k<6;k++)ln([[28+k*8,-112],[26+k*7,-62+k*5]],1.3,PL.ink);
+  ln([[34,-174],[52,-182],[70,-174]],3.4,PL.ink);el(54,-165,6,3.6,'#1a1410',0);el(55,-165,1.8,1.8,'#e6c060',0);sh([[60,-128],[78,-126],[76,-120],[62,-122]],'#1a1410',.6);
+  for(let i=0;i<8;i++)ln([[-40+i*12,-30+R1(i)*20],[-30+i*12,10+R1(i+3)*20]],1,'rgba(58,36,20,.5)');
+  g.restore();}
+const LUGARES=[['Lisboa',388,88],['Madeira',268,150],['Canárias',300,196],['Cabo Verde',236,262],['Santiago',176,288],['Serra Leoa',318,330],['Congo',560,430],['Cabo Tormentório',612,548]];
+const ROTA=[[380,96],[330,120],[270,170],[250,220],[196,288],[230,336],[320,372],[410,400],[490,428],[528,480],[566,530],[626,566]];
+function mapa(t,o){bgFill();chartSea(26,574,t,PL.sea,[160,470]);
+  /* Iberia and the long coast of Africa down to the Cape */
+  sh([[440,26],[560,26],[560,60],[520,100],[470,110],[420,104],[396,92],[392,70],[410,48]],PL.land);
+  sh([[460,128],[934,128],[934,574],[700,574],[650,560],[610,540],[580,500],[560,450],[540,410],[470,392],[400,380],[340,350],[300,320],[272,290],[268,256],[290,220],[320,190],[360,160],[410,138]],PL.land);
+  for(let i=0;i<26;i++){const x=480+R1(i)*420,y=170+R1(i+4)*360;if(x>560-((y-130)*.3))el(x,y,4,3,PL.green,.6);}
+  for(const [x,y] of [[268,150],[300,196],[176,288]])el(x,y,10,6,PL.land,1);
+  rose(160,470,46);
+  g.font='italic 600 13px "EB Garamond",Georgia,serif';g.fillStyle=PL.ink;for(const [n,x,y] of LUGARES){g.textAlign=x>500?'left':'right';g.fillText(n,x+(x>500?14:-14),y+4);}g.textAlign='left';
+  g.font='600 22px Cinzel,Georgia,serif';g.fillStyle=PL.redD;g.fillText('AFRICA',640,280);g.font='italic 16px "EB Garamond",Georgia,serif';g.fillStyle=PL.ink;g.fillText('Mar Oceano',110,360);
+  if(o.path!==undefined){const n=Math.floor(o.path*(ROTA.length-1));g.save();g.setLineDash([5,6]);g.strokeStyle=PL.red;g.lineWidth=2;g.beginPath();ROTA.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore();}}
+function rotaPos(p){const f=p*(ROTA.length-1),i=Math.min(ROTA.length-2,Math.floor(f)),u=f-i;return[ROTA[i][0]+(ROTA[i+1][0]-ROTA[i][0])*u,ROTA[i][1]+(ROTA[i+1][1]-ROTA[i][1])*u];}
+const BG={
+  /* the beach of Belém on the Tagus: river and anchored ships behind, sand in front */
+  praia(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,200);
+    sh([[26,226],[200,180],[380,206],[560,170],[760,200],[934,176],[934,240],[26,240]],PL.green,1);for(let i=0;i<14;i++)el(60+i*64,190+R1(i)*30,6,5,PL.greenD,.6);
+    chartSea(236,FLOOR-36,t,PL.sea);(o.naus||[[330,.36],[540,.42],[760,.38]]).forEach(([x,s],i)=>nau(x,330+i%2*14,s,-1,t,{furled:o.furled!==false}));
+    sh([[26,FLOOR-40],[934,FLOOR-44],[934,H-26],[26,H-26]],PL.sand);for(let i=0;i<30;i++)ln([[40+R1(i)*860,FLOOR-10+R1(i+3)*70],[52+R1(i)*860,FLOOR-12+R1(i+3)*70]],1,PL.sandD);
+    if(o.capela!==undefined)capela(o.capela,FLOOR-6,1.1);},
+  /* open sea; by night the colours go dark, in a storm the waves rise */
+  mar(t,o){bgFill();const night=!!o.night;g.fillStyle=night?'#2a3444':'#e8dcb8';g.fillRect(26,26,908,300);
+    if(o.stars)for(let i=0;i<40;i++){g.fillStyle='rgba(246,239,220,'+(.5+.5*Math.sin(t*2+i))+')';g.beginPath();g.arc(40+R1(i)*880,40+R1(i+2)*260,1.4,0,7);g.fill();}
+    if(o.land)sh([[o.land,326],[o.land+60,286],[o.land+140,300],[o.land+220,270],[934,290],[934,330],[o.land,330]],PL.landD);
+    chartSea(320,H-26,t*(o.storm?2:1),night?PL.seaN:PL.sea,o.rose,night);
+    if(o.storm){g.strokeStyle='rgba(246,239,220,.5)';g.lineWidth=2;for(let i=0;i<14;i++){const x=40+((t*60+i*80)%900),y=340+(i%5)*44;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+18,y-16-Math.sin(t*3+i)*6,x+36,y);g.stroke();}}},
+  mapa(t,o){mapa(t,o);}
+};
+GAME.BG=BG;
+GAME.ITEMS={
+  nau:(c,y,s,d,t)=>nau(c.x,y,s,d,t,c),batel:(c,y,s,d,t)=>batel(c.x,y,s,d,t),capela:(c,y,s)=>capela(c.x,y,s),
+  adamastor:(c,y,s,d,t)=>adamastor(c.x,y,s,t,c.fade),nuvem:(c,y,s,d,t)=>cloudMass(c.x,y,c.w||520,c.h||200,t,true),
+  rosa:(c)=>rose(c.x,c.y,c.r||40),
+  rota:(c,y,s,d,t)=>{const p=rotaPos(c.p||0);nau(p[0],p[1]+18,.3,c.dir||1,t,{});}
+};
+GAME.heroKinds={
+  ship:(h,t,tk,st)=>{const tl=tk&&tk.k==='bal'?tk.a*.5:0;nau(h.x,h.y||470,1.3,h.dir||1,t,{tilt:tl});}
+};
+GAME.hero0={tunic:'#2a2420',hose:'#2a2420',cloak:'#1e1a18',longCloak:true,hat:'cap',beard:'long',hair:'#2a1a12'};
+/* ---------- more scenery for the whole poem ---------- */
+function pl(pts,col,ow){g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();if(col){g.fillStyle=col;g.fill();}if(ow!==0){g.strokeStyle=PL.ink;g.lineWidth=ow||1.2;g.lineJoin='miter';g.stroke();}}
+function palm(x,y,s,t){g.save();g.translate(x,y);g.scale(s,s);ln([[0,0],[6,-50],[4,-110]],5,PL.woodD);for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.42+Math.sin(t+i+x)*.04;sh([[4,-110],[4+Math.cos(a-.15)*30,-110+Math.sin(a-.15)*30],[4+Math.cos(a)*58,-104+Math.sin(a)*46],[4+Math.cos(a+.15)*30,-110+Math.sin(a+.15)*30]],i%2?PL.green:PL.greenD,.8);}g.restore();}
+function hut(x,y,s){g.save();g.translate(x,y);g.scale(s,s);pl([[-30,0],[-30,-34],[30,-34],[30,0]],PL.sandD);pl([[-40,-30],[0,-70],[40,-30]],'#a88a4a');ln([[-8,0],[-8,-20],[8,-20],[8,0]],1.2);g.restore();}
+function tower(x,y,w,h,col,dome){pl([[x-w/2,y],[x-w/2,y-h],[x+w/2,y-h],[x+w/2,y]],col||PL.stone);for(let k=0;k<3;k++)ln([[x-w/2+6,y-h+20+k*30],[x+w/2-6,y-h+20+k*30]],1,PL.stoneD);
+  if(dome==='dome')pl([[x-w/2,y-h],[x-w/2+4,y-h-w*.4],[x,y-h-w*.62],[x+w/2-4,y-h-w*.4],[x+w/2,y-h]],PL.goldL);
+  else if(dome==='pagoda'){for(let k=0;k<3;k++)pl([[x-w/2-10+k*8,y-h-k*20],[x,y-h-k*20-18],[x+w/2+10-k*8,y-h-k*20]],k%2?PL.red:PL.redD);}
+  else for(let k=0;k<4;k++)pl([[x-w/2+k*w/4,y-h],[x-w/2+k*w/4,y-h-10],[x-w/2+k*w/4+w/8,y-h-10],[x-w/2+k*w/4+w/8,y-h]],col||PL.stone,.8);}
+function cloudBank(y,t,col){for(let i=0;i<12;i++){el(40+i*82+Math.sin(t*.3+i)*8,y+(i%2)*14,64,26,col||'#fbf6ea',1);}}
+function sphere(x,y,r,t){for(let k=0;k<10;k++){const rr=r-k*r/11;g.strokeStyle=k%3===0?PL.gold:k%3===1?PL.red:PL.ink;g.lineWidth=k===0?3:1.4;g.beginPath();g.ellipse(x,y,rr,rr*(.35+.06*Math.sin(t*.4+k)),t*.05*(k%2?1:-1)+k*.3,0,7);g.stroke();}
+  el(x,y,r*.18,r*.18,PL.green,1.2);ln([[x-r*.18,y],[x+r*.18,y]],1,PL.ink);el(x,y,r,r,null,2);}
+function knight(col,o){return Object.assign({armour:'#a8a8a0',helmCol:'#8a8a84',hat:'helmet',tunic:col,hose:'#5a5a58',carry:'lance',beard:'short'},o||{});}
+Object.assign(BG,{
+  /* Olympus: a sky above the clouds, gods on their seats */
+  olimpo(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,548);
+    for(let i=0;i<14;i++){const a=i/14*Math.PI;ln([[480,110],[480+Math.cos(a)*520,110+Math.sin(a)*520]],1,'rgba(200,150,44,.35)');}
+    el(480,110,46,46,PL.goldL,1.4);cloudBank(FLOOR-10,t);g.fillStyle='#f3ecd8';g.fillRect(26,FLOOR+4,908,H-26-FLOOR-4);cloudBank(FLOOR+60,t,'#efe6d0');},
+  /* an African coast: palms, huts, the sea at the back */
+  costa(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,220);const bx=o.beach;chartSea(240,bx?H-26:FLOOR-30,t,PL.sea);
+    (o.naus||[]).forEach(([x,s])=>nau(x,330,s,-1,t,{furled:true}));
+    if(bx)sh([[bx,FLOOR-40],[934,FLOOR-36],[934,H-26],[bx-90,H-26]],PL.sand);else sh([[26,FLOOR-40],[934,FLOOR-36],[934,H-26],[26,H-26]],PL.sand);
+    (o.palms||[[90,1],[180,1.2],[760,1.1],[870,1]]).forEach(([x,s])=>palm(x,FLOOR-20,s,t));
+    (o.huts||[]).forEach(x=>hut(x,FLOOR-20,1));
+    if(o.town){const tx=bx?bx+40:560;[[tx,60,140,'dome'],[tx+80,50,100],[tx+140,44,120,'dome']].forEach(a=>tower(a[0],FLOOR-30,a[1],a[2],PL.stone,a[3]));}},
+  /* an Eastern city: Calicut or Melinde, towers and pagodas */
+  cidade(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,548);
+    [[100,70,180,'pagoda'],[220,60,140,'dome'],[340,80,220,'pagoda'],[480,70,160],[620,90,240,'dome'],[760,70,170,'pagoda'],[870,60,150]].forEach(a=>tower(a[0],FLOOR-20,a[1],a[2],o.col||PL.stone,a[3]));
+    for(let i=0;i<10;i++)palm(60+i*96,FLOOR-10,.8,t+i);
+    sh([[26,FLOOR-24],[934,FLOOR-24],[934,H-26],[26,H-26]],PL.sand);for(let i=0;i<24;i++)ln([[40+R1(i)*860,FLOOR+R1(i+3)*60],[52+R1(i)*860,FLOOR-2+R1(i+3)*60]],1,PL.sandD);},
+  /* a palace hall: columns and a carpet */
+  paco(t,o){bgFill();g.fillStyle=o.wall||'#e2cfa0';g.fillRect(26,26,908,FLOOR-26);
+    for(let i=0;i<7;i++){const x=80+i*134;pl([[x-14,FLOOR],[x-14,90],[x+14,90],[x+14,FLOOR]],o.col||PL.stone);pl([[x-22,90],[x+22,90],[x+18,76],[x-18,76]],PL.gold);}
+    for(let i=0;i<6;i++)pl([[147+i*134-50,90],[147+i*134,40],[147+i*134+50,90]],null,1.2);
+    pl([[26,FLOOR-6],[934,FLOOR-6],[934,H-26],[26,H-26]],o.floor||'#b8946a');pl([[300,FLOOR],[660,FLOOR],[700,H-26],[260,H-26]],PL.red,1);},
+  /* a battlefield: banners, tents, the plain */
+  campo(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,300);
+    sh([[26,260],[200,220],[420,250],[640,210],[934,240],[934,330],[26,330]],PL.green);for(let i=0;i<10;i++)el(60+i*90,250+R1(i)*30,8,6,PL.greenD,.6);
+    (o.tents||[]).forEach(([x,c])=>{pl([[x-40,330],[x,270],[x+40,330]],c||PL.sail);ln([[x,270],[x,250]],1.6);pl([[x,250],[x+18,256],[x,262]],PL.red,.8);});
+    sh([[26,320],[934,320],[934,H-26],[26,H-26]],o.ground||'#c9b27a');for(let i=0;i<30;i++)ln([[40+R1(i)*860,340+R1(i+3)*220],[54+R1(i)*860,338+R1(i+3)*220]],1,PL.landD);
+    if(o.cross){const[x,y]=o.cross;g.save();g.globalAlpha=.9;ln([[x,y-60],[x,y+60]],6,PL.goldL);ln([[x-40,y-24],[x+40,y-24]],6,PL.goldL);el(x,y-24,70,70,'rgba(255,240,190,.25)',0);g.restore();}},
+  /* the fields of the Mondego at Coimbra */
+  mondego(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,300);
+    sh([[26,240],[160,180],[300,220],[460,170],[640,210],[800,170],[934,200],[934,330],[26,330]],PL.green);
+    tower(780,230,70,90,PL.stone);tower(840,230,50,120,PL.stone);
+    chartSea(300,360,t,PL.sea);sh([[26,358],[934,358],[934,H-26],[26,H-26]],'#8aa05a');
+    for(let i=0;i<40;i++)el(40+R1(i)*880,380+R1(i+1)*180,2.4,2.4,i%3?PL.foam:PL.red,.4);
+    [[80,1.2],[200,1.4],[620,1.3],[880,1.2]].forEach(([x,s],i)=>{ln([[x,FLOOR],[x,FLOOR-80*s]],5*s,PL.woodD);el(x,FLOOR-100*s,46*s,40*s,i%2?PL.green:PL.greenD,1);});},
+  /* Neptune's palace at the bottom of the sea */
+  fundo(t,o){bgFill();g.fillStyle='#7fa898';g.fillRect(26,26,908,548);
+    for(let i=0;i<30;i++){const y=(560-((t*30+i*60)%560));el(60+R1(i)*860,y,3,3,'rgba(246,239,220,.6)',0);}
+    for(let i=0;i<6;i++){const x=120+i*144;pl([[x-16,FLOOR],[x-16,120],[x+16,120],[x+16,FLOOR]],'#d8e8e4');pl([[x-26,120],[x+26,120],[x+20,104],[x-20,104]],PL.gold);}
+    pl([[90,104],[480,40],[870,104]],'#d8e8e4');
+    pl([[26,FLOOR-6],[934,FLOOR-6],[934,H-26],[26,H-26]],'#c9b27a');for(let i=0;i<20;i++){const x=40+R1(i)*880;pl([[x,H-30],[x+4,H-60-R1(i)*30],[x+10,H-30]],PL.red,.6);}},
+  /* the Island of Love */
+  ilha(t,o){bgFill();g.fillStyle='#e8dcb8';g.fillRect(26,26,908,220);chartSea(220,330,t,PL.sea);
+    sh([[26,330],[160,250],[360,280],[560,230],[760,270],[934,240],[934,H-26],[26,H-26]],'#7a9a4a');
+    for(let i=0;i<9;i++){const x=60+i*108,y=300+(i%2)*20;ln([[x,y+60],[x,y]],5,PL.woodD);el(x,y-14,40,32,i%2?PL.green:'#5a8a3a',1);for(let k=0;k<4;k++)el(x-20+R1(i*5+k)*40,y-24+R1(i+k)*20,3,3,i%3?PL.red:PL.goldL,.4);}
+    for(let i=0;i<50;i++)el(40+R1(i)*880,FLOOR-10+R1(i+1)*80,2.2,2.2,i%3?PL.foam:PL.red,.3);},
+  maquina(t,o){bgFill();g.fillStyle='#f3ecd8';g.fillRect(26,26,908,548);for(let i=0;i<60;i++)el(40+R1(i)*880,40+R1(i+5)*520,1.2,1.2,PL.gold,0);sphere(480,290,220,t);}
+});
+Object.assign(GAME.ITEMS,{palm:(c,y,s,d,t)=>palm(c.x,y,s,t),hut:(c,y,s)=>hut(c.x,y,s),throne:(c,y,s)=>{g.save();g.translate(c.x,y);g.scale(s,s);pl([[-40,0],[-40,-120],[-30,-140],[30,-140],[40,-120],[40,0]],PL.red);pl([[-46,-40],[46,-40],[46,-30],[-46,-30]],PL.gold);g.restore();},
+  almadia:(c,y,s,d,t)=>{g.save();g.translate(c.x,y+Math.sin(t*2+c.x)*1.5);g.scale((d||1)*s,s);sh([[-50,-10],[50,-12],[40,0],[-40,0]],PL.woodD);ln([[0,-10],[0,-70]],1.6,PL.woodD);sh([[2,-68],[30,-60],[26,-22],[2,-20]],'#c9b27a');g.restore();},
+  sphere:(c,y,s,d,t)=>sphere(c.x,c.y||290,c.r||200,t),banner2:(c,y,s,d,t)=>{const x=c.x;ln([[x,y],[x,y-170]],2.6,PL.woodD);sh([[x,y-170],[x+60+Math.sin(t*3)*4,y-164],[x+56,y-140],[x+60+Math.sin(t*3+1)*4,y-118],[x,y-122]],c.col||PL.foam);if(c.cross!==false){const cx=x+28,cy=y-146;ln([[cx,cy-14],[cx,cy+14]],5,PL.red);ln([[cx-12,cy],[cx+12,cy]],5,PL.red);}}});
+
+/* ===== OS LUSÍADAS: personagens ===== */
+const EP={};
+const GAMA=GAME.hero0;
+const MAR1={tunic:'#8a2a1a',hose:'#2a4a8a',hat:'cap',capCol:'#2a4a8a',hair:'#3a2414'};
+const MAR2={tunic:'#2a4a8a',hose:'#8a2a1a',hat:'cap',capCol:'#8a2a1a',hair:'#5a3a1a',beard:'short'};
+const FRADE={dress:'robe',robe:'#6a4a30',hat:'hood',hoodCol:'#6a4a30',belt:'#e8dcc0',carry:'cross'};
+const MAE={fem:true,robe:'#3a3030',mantle:'#2a2424',hat:'wimple'};
+const ESPOSA={fem:true,robe:'#5a2a3a',mantle:'#2a2a3a',hat:'veil'};
+const VELHO={dress:'robe',robe:'#8a8070',mantle:'#5a5248',hair:'#ece6d6',beard:'long',beardCol:'#ece6d6',carry:'staff',still:true};
+const VELOSO={tunic:'#6a8a4a',hose:'#3a2414',hat:'cap',capCol:'#a8261c',hair:'#3a2414',beard:'short'};
+const VIG=(...a)=>a;
+const JUPITER={dress:'robe',robe:'#2a4a8a',mantle:'#c8962c',hat:'crown',crownCol:'#c8962c',hair:'#ece6d6',beard:'long',beardCol:'#ece6d6',sit:'seat',seatCol:'#c8962c'};
+const BACO={dress:'robe',robe:'#6a2a5a',mantle:'#8a3a6a',hat:'laurel',leaf:'#4a6a34',hair:'#3a2414',beard:'short'};
+const VENUS={fem:true,robe:'#e8b8c0',mantle:'#f6efdc',hair:'#c8962c',longHair:true};
+const MARTE=knight('#a8261c',{hat:'plumed',plume:'#a8261c',carry:'staff',beard:'short'});
+const NEPTUNO={dress:'robe',robe:'#3e6a6a',mantle:'#2a4a4a',hat:'crown',crownCol:'#c8962c',hair:'#ece6d6',beard:'long',beardCol:'#ece6d6',carry:'trident'};
+const MOURO=(c,o)=>Object.assign({tunic:c||'#f6efdc',hose:'#5a3a1a',hat:'turban',turbanCol:'#f6efdc',beard:'short',hair:'#2a1a12',skin:'#b88a62'},o||{});
+const REIMEL={dress:'robe',robe:'#c8962c',mantle:'#8a2a1a',hat:'turban',turbanCol:'#f6efdc',beard:'long',hair:'#2a1a12',skin:'#8a5a3a'};
+const SAMORIM={dress:'robe',robe:'#c8962c',mantle:'#a8261c',hat:'crown',crownCol:'#c8962c',beard:'long',hair:'#2a1a12',skin:'#8a5a3a',sit:'seat',seatCol:'#a8261c'};
+const CATUAL={dress:'robe',robe:'#f6efdc',mantle:'#c8962c',hat:'turban',turbanCol:'#c8962c',beard:'short',hair:'#2a1a12',skin:'#8a5a3a'};
+const MONCAIDE=MOURO('#2a4a8a',{turbanCol:'#f6efdc'});
+const PAULO={tunic:'#5a2a1a',hose:'#3a2414',cloak:'#3a2414',longCloak:true,hat:'cap',beard:'short',hair:'#3a2414'};
+const AFONSO=knight('#f6efdc',{hat:'crown',crownCol:'#c8962c',carry:'sword',bannerCross:true});
+const NUNO=knight('#f6efdc',{carry:'sword'});
+const INES={fem:true,robe:'#e8dcc0',mantle:'#2a4a8a',hair:'#c8862a',longHair:true};
+const PEDRO={tunic:'#2a4a8a',hose:'#8a2a1a',cloak:'#8a2a1a',hat:'cap',hair:'#3a2414',beard:'short'};
+const AFONSO4={dress:'robe',robe:'#8a2a1a',mantle:'#5a2a1a',hat:'crown',crownCol:'#c8962c',hair:'#ece6d6',beard:'long',beardCol:'#ece6d6'};
+const MANUEL={dress:'robe',robe:'#8a2a1a',mantle:'#c8962c',hat:'crown',crownCol:'#c8962c',hair:'#3a2414',beard:'short'};
+const RIO=c=>({dress:'robe',robe:c,mantle:'#4a6a34',hat:'laurel',leaf:'#4a6a34',hair:'#ece6d6',beard:'long',beardCol:'#ece6d6',skin:'#c8a888',still:true});
+const NINFA=(c)=>({fem:true,robe:c||'#bcd8d0',hair:'#c8962c',longHair:true});
+const TETIS={fem:true,robe:'#7fa8a0',mantle:'#f6efdc',hat:'crown',crownCol:'#c8962c',hair:'#c8962c',longHair:true};
+const CAV=(c,o)=>knight(c||'#8a2a1a',Object.assign({carry:'lance'},o||{}));
+
+/* ===== CANTOS I A III ===== */
+
+/* ---------- Canto I: a proposição e o consílio dos Deuses ---------- */
+EP.concilio={hero:{x:200,kind:'ship',y:470,dir:1,o:GAMA},steps:[
+  {k:'bg',v:'mar',o:{rose:[160,470]}},
+  {k:'card',c:[['AS ARMAS E OS BARÕES','As armas e os Barões assinalados\nQue da Ocidental praia Lusitana\nPor mares nunca de antes navegados\nPassaram ainda além da Taprobana,\nEm perigos e guerras esforçados\nMais do que prometia a força humana,\nE entre gente remota edificaram\nNovo Reino, que tanto sublimaram;'],
+    ['CANTANDO ESPALHAREI','E também as memórias gloriosas\nDaqueles Reis que foram dilatando\nA Fé, o Império, e as terras viciosas\nDe África e de Ásia andaram devastando,\nE aqueles que por obras valerosas\nSe vão da lei da Morte libertando,\nCantando espalharei por toda parte,\nSe a tanto me ajudar o engenho e arte.'],
+    ['AS TÁGIDES','O Poeta pede às Ninfas do Tejo um som alto e sublimado, e dedica o canto ao Rei D. Sebastião, novo ramo da árvore mais amada de Cristo, para que veja o amor da pátria e os feitos dos seus.'],
+    ['NO LARGO OCEANO','Já no largo Oceano navegavam,\nAs inquietas ondas apartando;\nOs ventos brandamente respiravam,\nDas naus as velas côncavas inchando;']]},
+  {k:'walk',hint:'Navegue entre a costa e a ilha de São Lourenço',to:[[820,'O MAR DO ORIENTE']]},
+  {k:'fn',f:st=>{st.hero.vis=false;}},
+  {k:'bg',v:'olimpo',o:{}},
+  {k:'cast',add:[F(480,JUPITER,1.2,1,'ju'),F(260,BACO,1.05,1,'ba'),F(680,VENUS,1.05,-1,'ve'),F(800,MARTE,1.1,-1,'ma'),F(150,{dress:'robe',robe:'#c8962c',hair:'#c8962c',beard:'short'},1,1,'d1'),F(380,{fem:true,robe:'#2a4a8a',hair:'#3a2414'},1,1,'d2'),F(580,{dress:'robe',robe:'#4a6a34',hair:'#ece6d6',beard:'long'},1,-1,'d3')]},
+  {k:'set',id:'ju',p:{y:FLOOR-30}},
+  {k:'card',c:[['O CONSÍLIO','Quando os Deuses no Olimpo luminoso,\nOnde o governo está da humana gente,\nSe ajuntam em consílio glorioso,\nSobre as cousas futuras do Oriente.\nPela Via Láctea vêm os Deuses dos sete Céus, chamados por Mercúrio, e sentam-se em luzentes assentos. Júpiter está sublime, num assento de estrelas, com o cetro na mão.'],
+    ['O PADRE FALA','«Prometido lhe está do Fado eterno,\nCuja alta lei não pode ser quebrada,\nQue tenham longos tempos o governo\nDo mar que vê do Sol a roxa entrada.\nJá sofreram tantos perigos no mar e no inverno; é justo que lhes seja mostrada como amiga a terra de África, onde tomem refresco e sigam a sua derrota.'],
+    ['BACO','Baco não consente. Teme perder a fama que tem no Oriente, onde nenhum dos que beberam a água de Nisa deixa de cantar o seu nome, se lá chegarem os Portugueses.'],
+    ['VÉNUS','Sustentava contra ele Vénus bela,\nAfeiçoada à gente Lusitana\nPor quantas qualidades via nela\nDa antiga, tão amada, sua Romana;\nNeles vê os corações fortes e a língua, que, com pouca corrupção, crê que é a Latina.'],
+    ['MARTE','Mas Marte, que da Deusa sustentava\nEntre todos as partes em porfia,\nOu porque o amor antigo o obrigava,\nOu porque a gente forte o merecia,\nLevanta a viseira do elmo e pede a Júpiter que não ouça a Baco, suspeito; e dá no chão do Céu um golpe com o conto do bastão, de que o Céu treme.'],
+    ['O PADRE CONSENTE','Júpiter, com a cabeça, aprova o que disse Marte, e derrama néctar sobre todos. Os Deuses partem pela Via Láctea, cada um ao seu aposento.']]},
+  {k:'rm',ids:['ju','ba','ve','ma','d1','d2','d3']},
+  {k:'bg',v:'costa',o:{beach:680,palms:[[760,1],[880,1.1]],huts:[820]}},
+  {k:'fn',f:st=>{st.hero.vis=true;st.hero.x=200;}},
+  {k:'cast',add:[{t:'almadia',x:900,y:440,s:1,dir:-1,id:'al1'},{t:'almadia',x:980,y:460,s:.9,dir:-1,id:'al2'}]},
+  {k:'anim',secs:3,hint:'Uns pequenos batéis vêm da ilha',f:(st,p)=>{st.byId('al1').x=900-p*360;st.byId('al2').x=980-p*360;}},
+  {k:'card',c:[['MOÇAMBIQUE','Eis aparecem logo em companhia\nUns pequenos batéis, que vêm daquela\nQue mais chegada à terra parecia,\nCortando o longo mar com larga vela.\nAs embarcações são estreitas e compridas, com velas de folhas de palma. A gente é de cor negra, vestida de panos de algodão, com toucas na cabeça, tocando anafis.'],
+    ['A ILHA','Os da ilha sobem às naus, comem e perguntam quem são. Gama responde que são Portugueses e buscam a terra Oriental que o Indo rega. A ilha, diz um deles, chama-se Moçambique, e nela há gente de Mafamede; o Regedor dela os visitará.']]}
+]};
+
+/* ---------- Canto I: Moçambique, o engano ---------- */
+EP.mocambique={hero:{x:200,o:GAMA},steps:[
+  {k:'bg',v:'costa',o:{naus:[[300,.4],[520,.46]],palms:[[700,1],[800,1.2],[880,1]],huts:[760,860]}},
+  {k:'cast',add:[F(140,MAR1,1,1,'m1'),F(90,MAR2,1,1,'m2'),F(620,MOURO('#f6efdc'),1,-1,'re')]},
+  {k:'set',id:'m1',p:{follow:-60}},{k:'set',id:'m2',p:{follow:-110}},
+  {k:'card',c:[['O REGEDOR','O Regedor vem às naus e é recebido alegremente. Pergunta se vêm da Turquia, e quer ver as armas e os livros da sua lei. Gama mostra-lhe a lei de Cristo e as armas, as couraças e as bombas de fogo, e pede-lhe pilotos.'],
+    ['O ÓDIO','Ao saber que são Cristãos, o Mouro concebe grande ódio. Baco desce do Olimpo à terra e, na figura de um Mouro velho e sábio, conhecido em Moçambique e valido do Xeque, diz-lhe que estes vêm roubar e destruir, e que os mate quando vierem fazer aguada.']]},
+  {k:'walk',hint:'Vá à aguada com os batéis armados',to:[[460,'A AGUADA']]},
+  {k:'cast',add:[F(760,MOURO('#c8962c',{carry:'bow'}),1,-1,'a1'),F(840,MOURO('#f6efdc',{carry:'bow'}),1,-1,'a2'),F(900,MOURO('#8a2a1a',{carry:'spear'}),1,-1,'a3')]},
+  {k:'card',c:[['A CILADA','Os Mouros estão escondidos na praia, armados de arcos, de azagaias e de adargas, para defender a água. Os Portugueses saem aos batéis sem medo, e a peleja começa na ribeira.']]},
+  {k:'dodge',secs:10,from:['a1','a2','a3'],obj:'spear',rate:.9,hint:'Avance entre as setas',hurt:'Uma seta!'},
+  {k:'card',c:[['FUGINDO','Fugindo, a seta o Mouro vai tirando\nSem força, de covarde e de apressado,\nOs Mouros fogem para dentro da ilha e outros nas almadias. Os Portugueses tornam vitoriosos à armada com o despojo.'],
+    ['O PILOTO','O Regedor, arrependido, manda pedir pazes, e com elas um piloto. Mas o piloto vem instruído no engano: há-de levá-los a uma terra onde os matem. Diz-lhes que perto está uma ilha habitada por Cristãos, que é Quíloa, terra de Mouros; mas Vénus desvia a armada com ventos contrários.']]}
+]};
+
+/* ---------- Canto II: Mombaça, as Nereidas, Melinde ---------- */
+EP.mombaca={hero:{x:200,kind:'ship',y:470,dir:1,o:GAMA},steps:[
+  {k:'bg',v:'costa',o:{town:true,beach:700,palms:[[900,1.1]]}},
+  {k:'card',c:[['MOMBAÇA','O piloto leva-os a Mombaça, onde diz que há Cristãos. O Rei manda um recado de amigo e oferece o porto; Gama, antes de entrar, manda a terra dois dos condenados que trazia. Baco, em figura de Cristão, mostra-lhes um falso altar, e eles tornam crendo que há ali Cristãos.']]},
+  {k:'walk',hint:'Entre na barra',to:[[520,'A BARRA DE MOMBAÇA']]},
+  {k:'cast',add:[F(560,NINFA('#bcd8d0'),1,-1,'n1'),F(640,NINFA('#d8c8e0'),1,-1,'n2'),F(600,VENUS,1.1,-1,'ve')]},
+  {k:'set',id:'n1',p:{y:FLOOR+20,o:{fly:true}}},{k:'set',id:'n2',p:{y:FLOOR+20,o:{fly:true}}},{k:'set',id:'ve',p:{y:FLOOR,o:{fly:true}}},
+  {k:'card',c:[['AS FILHAS DE NEREU','Vénus vê o engano e desce do Céu ao mar.\nConvoca as alvas filhas de Nereu,\nCom toda a mais cerúlea companhia,\nQue, porque no salgado mar nasceu,\nDas águas o poder lhe obedecia;\nVai nos ombros de um Tritão, e põe o peito diante da proa da capitaina.']]},
+  {k:'hold',secs:5,hint:'As Nereidas empurram a nau para trás',on:(st,v)=>{st.hero.x=520-v*240;st.byId('ve').x=st.hero.x+120;st.byId('n1').x=st.hero.x+90;st.byId('n2').x=st.hero.x+150;}},
+  {k:'card',c:[['A NAU TORNA','A nau torna para trás, forçada, e os marinheiros gritam e lançam âncora. Os Mouros, cuidando que o engano está descoberto, saltam ao mar, e o piloto também, como rãs numa alagoa quando vem gente.'],
+    ['A ORAÇÃO','Gama, vendo o perigo passado, levanta as mãos ao Céu e pede à Guarda divina que lhe mostre a terra que busca.']]},
+  {k:'rm',ids:['n1','n2','ve']},
+  {k:'fn',f:st=>{st.hero.vis=false;}},
+  {k:'bg',v:'olimpo',o:{}},
+  {k:'cast',add:[F(560,JUPITER,1.2,1,'ju'),F(380,VENUS,1.05,1,'ve')]},
+  {k:'set',id:'ju',p:{y:FLOOR-30}},
+  {k:'card',c:[['VÉNUS E O PADRE','Vénus sobe ao Céu, tão fermosa que as estrelas e o Céu se namoram, e queixa-se ao Padre, com os olhos em lágrimas, do perigo dos seus Portugueses.'],
+    ['FERMOSA FILHA','- «Fermosa filha minha, não temais\nPerigo algum nos vossos Lusitanos,\nNem que ninguém comigo possa mais\nQue esses chorosos olhos soberanos;\nJúpiter promete-lhe que verá os Portugueses fazer feitos maiores que os Gregos e os Romanos, e o mar tremer deles. E manda Mercúrio à terra, para que lhes mostre um porto seguro.'],
+    ['MERCÚRIO','Mercúrio vai a Melinde, a preparar a gente para os receber; e de noite aparece em sonhos a Gama e diz-lhe que fuja daquela terra e siga a costa, pois há outro porto mais seguro, de um Rei bom e verdadeiro.']]},
+  {k:'rm',ids:['ju','ve']},
+  {k:'bg',v:'costa',o:{town:true,beach:700,palms:[[900,1.1]]}},
+  {k:'fn',f:st=>{st.hero.vis=true;st.hero.x=140;}},
+  {k:'walk',hint:'Siga a costa até Melinde',to:[[460,'MELINDE']]},
+  {k:'card',c:[['MELINDE','É no tempo alegre em que o Sol entra no Carneiro. A frota chega a Melinde, embandeirada, e toda a praia se enche de gente. O Rei, que já sabe deles pela Fama, manda-lhes refresco e oferecimentos verdadeiros.'],
+    ['O REI VEM ÀS NAUS','Ao outro dia o Rei vem num batel toldado, com cabaia de damasco e um colar de ouro fino, e um ministro guarda-o do sol com um emparo de seda. Gama vai ao seu encontro nos seus batéis, vestido ao modo Hispano, com roupa Francesa de cetim carmesi. Os batéis ajuntam-se, e o Rei abraça o Capitão.'],
+    ['O PEDIDO','O Rei quer saber da terra, da gente e do caminho, e pede a Gama que lhe conte a sua pátria e as suas guerras, e tudo o que passaram no mar.']]}
+]};
+
+/* ---------- Canto III: Gama conta ao Rei; Ourique, Egas Moniz ---------- */
+EP.ourique={hero:{x:200,o:AFONSO},steps:[
+  {k:'bg',v:'mapa',o:{}},
+  {k:'card',c:[['A EUROPA','Gama começa pela Europa, da zona fria do Norte até à nobre Espanha, que é como cabeça da Europa toda.\n«Esta é a ditosa pátria minha amada,\nÀ qual se o Céu me dá que eu sem perigo\nTorne, com esta empresa já acabada,\nAcabe-se esta luz ali comigo.'],
+    ['LUSITÂNIA','Esta foi Lusitânia, derivada\nDe Luso ou Lisa, que de Baco antigo\nFilhos foram, parece, ou companheiros,\nE nela antão os íncolas primeiros.\nConta de Viriato, o pastor que deu tanto que fazer a Roma, e do Conde Henrique, a quem foi dada parte de Portugal, e de seu filho Afonso.']]},
+  {k:'bg',v:'campo',o:{tents:[[160,PL.sail],[260,PL.sail]]}},
+  {k:'cast',add:[F(110,CAV('#f6efdc',{carry:'banner2'}),1,1,'c1')]},
+  {k:'card',c:[['O LEAL VASSALO','Cercado o Príncipe pelo Rei de Castela, Egas Moniz promete que ele lhe dará obediência, e o inimigo levanta o cerco. Como o moço ilustre não consente em ser sujeito, Egas parte com os filhos e a mulher, descalços e despidos, e vai oferecer ao Castelhano as vidas a troco da palavra mal cumprida.'],
+    ['OURIQUE','Já no campo de Ourique se assentava\nO arraial soberbo e belicoso,\nDefronte do inimigo Sarraceno,\nPosto que em força e gente tão pequeno,\n«Cinco Reis Mouros são os inimigos,\nDos quais o principal Ismar se chama;']]},
+  {k:'walk',hint:'Ponha-se diante do arraial',to:[[440,'O CAMPO DE OURIQUE']]},
+  {k:'bg',v:'campo',o:{tents:[[160,PL.sail],[260,PL.sail]],cross:[640,150]}},
+  {k:'card',c:[['A CRUZ','«A matutina luz, serena e fria,\nAs Estrelas do Pólo já apartava,\nQuando na Cruz o Filho de Maria,\nAmostrando-se a Afonso, o animava.\nEle, adorando Quem lhe aparecia,\nNa Fé todo inflamado assi gritava:\n- «Aos Infiéis, Senhor, aos Infiéis,\nE não a mi, que creio o que podeis!»'],
+    ['REAL, REAL','Com tal milagre a gente acende-se, e alevanta Afonso por Rei:\nDizendo em alta voz: - «Real, real,\nPor Afonso, alto Rei de Portugal!»']]},
+  {k:'bg',v:'campo',o:{tents:[[160,PL.sail],[260,PL.sail]]}},
+  {k:'cast',add:[F(760,MOURO('#2a4a8a',{carry:'sword'}),1,-1,'k1'),F(840,MOURO('#8a2a1a',{carry:'spear'}),1,-1,'k2'),F(900,MOURO('#c8962c',{carry:'sword'}),1,-1,'k3')]},
+  {k:'mash',gain:.06,decay:.1,hint:'Arremeta contra os cinco Reis',on:(st,v)=>{st.hero.x=440+v*240;['k1','k2','k3'].forEach((id,i)=>{const k=st.byId(id);if(k)k.x=760+i*70+v*160;});}},
+  {k:'card',c:[['OS CINCO ESCUDOS','Já fica vencedor o Lusitano, recolhendo os troféus e a presa rica. E nos escudos pinta os cinco escudos azuis, em sinal dos cinco Reis vencidos, e neles os trinta dinheiros por que Deus foi vendido.'],
+    ['LISBOA','Afonso toma Leiria, Santarém e Mafra, e Lisboa, com a ajuda de uma armada de gente do Norte, ao cabo de cinco Luas de cerco. Vence ainda em muitas terras dos Mouros, e morre de longa idade, chorado dos altos promontórios.']]}
+]};
+
+/* ---------- Canto III: Inês de Castro ---------- */
+EP.ines={hero:{x:180,o:INES},steps:[
+  {k:'bg',v:'mondego',o:{}},
+  {k:'card',c:[['O CASO TRISTE','Passada a vitória do Salado, em que Afonso IV ajudou o Castelhano contra os Mouros, aconteceu o caso triste e digno de memória daquela que, despois de ser morta, foi Rainha.\n«Tu só, tu, puro Amor, com força crua,\nQue os corações humanos tanto obriga,\nDeste causa à molesta morte sua,\nComo se fora pérfida inimiga.'],
+    ['LINDA INÊS','«Estavas, linda Inês, posta em sossego,\nDe teus anos colhendo doce fruto,\nNaquele engano da alma, ledo e cego,\nQue a Fortuna não deixa durar muito,\nNos saüdosos campos do Mondego,\nDe teus fermosos olhos nunca enxuto,\nAos montes ensinando e às ervinhas\nO nome que no peito escrito tinhas.',VIG(F(280,INES,1.1,1))]]},
+  {k:'walk',hint:'Caminhe pelos campos do Mondego',sp:110,to:[[620,'OS CAMPOS DO MONDEGO']]},
+  {k:'card',c:[['O PRÍNCIPE','Do Príncipe D. Pedro lhe respondiam as lembranças que lhe moravam na alma: de noite, em sonhos; de dia, em pensamentos. Ele enjeita os tálamos de outras princesas. O velho pai, que respeita o murmurar do povo e vê o filho que não quer casar, determina tirar Inês ao mundo.']]},
+  {k:'cast',add:[F(980,AFONSO4,1.05,-1,'rei'),F(1040,CAV('#5a5a58',{hat:'cap',carry:'sword'}),1,-1,'g1'),F(1100,CAV('#3a2414',{hat:'cap',carry:'sword'}),1,-1,'g2'),F(560,{fem:false,dress:'robe',robe:'#5a8ab0',hair:'#3a2414'},.7,1,'f1'),F(500,{fem:true,dress:'robe',robe:'#e8b8c0',hair:'#c8862a'},.65,1,'f2')]},
+  {k:'anim',secs:3,f:(st,p)=>{st.byId('rei').x=980-p*200;st.byId('g1').x=1040-p*200;st.byId('g2').x=1100-p*200;}},
+  {k:'card',c:[['DIANTE DO REI','«Traziam-a os horríficos algozes\nAnte o Rei, já movido a piedade;\nMas o povo, com falsas e ferozes\nRazões, à morte crua o persuade.\nEla, com os olhos postos no céu, porque as mãos lhas atava um dos duros ministros, e despois nos mininos que tanto amava, diz ao avô cruel que, se as feras têm piedade, tenha ele respeito àquelas criancinhas.'],
+    ['A MORTE','Queria perdoar-lhe o Rei benino, movido das palavras; mas o pertinaz povo e o seu destino não o deixam.\n«Tais contra Inês os brutos matadores,\nNo colo de alabastro, que sustinha\nAs obras com que Amor matou de amores\nAquele que despois a fez Rainha,'],
+    ['A BONINA','«Assi como a bonina, que cortada\nAntes do tempo foi, cândida e bela,\nSendo das mãos lacivas maltratada\nDa minina que a trouxe na capela,\nAs filhas do Mondego choraram longamente aquela morte escura, e das lágrimas fizeram uma fonte, a que chamaram Amores.']]},
+  {k:'rm',ids:['rei','g1','g2','f1','f2']},
+  {k:'fn',f:st=>{st.hero.vis=false;}},
+  {k:'card',c:[['A VINGANÇA','Não correu muito tempo que Pedro, já Rei, não se vingasse dos matadores. Sucede-lhe o brando Fernando, que deixou o Reino fraco e esteve a ponto de o perder, porque um baixo amor faz os fortes fracos.']]}
+]};
+
+/* ===== CANTO IV: Aljubarrota, o sonho de D. Manuel ===== */
+EP.aljubarrota={hero:{x:160,o:NUNO},steps:[
+  {k:'bg',v:'campo',o:{tents:[[700,PL.redD],[800,PL.redD],[880,PL.redD]]}},
+  {k:'card',c:[['A TEMPESTADE','Morto Fernando, o Reino fica sem herdeiro. D. João, Mestre de Avis, é alevantado por Rei, e Castela, por Beatriz, a filha casada com o Castelhano, vem contra Portugal com gente de toda a Espanha.'],
+    ['NUNO','Há quem diga que se não pode resistir. Mas Nuno Álvares, com palavras mais duras que elegantes, a mão na espada, repreende os que duvidam:\n«Eu só, com meus vassalos e com esta\n(E dizendo isto arranca meia espada),\nDefenderei da força dura e infesta\nA terra nunca de outrem sojugada.'],
+    ['O CONDESTABRE','«Dom Nuno Álveres digo: verdadeiro\nAçoute de soberbos Castelhanos,\nComo já o fero Huno o foi primeiro\nPera Franceses, pera Italianos.']]},
+  {k:'cast',add:[F(100,CAV('#f6efdc',{carry:'banner2'}),1,1,'p1'),F(60,CAV('#2a4a8a'),1,1,'p2')]},
+  {k:'set',id:'p1',p:{follow:-60}},{k:'set',id:'p2',p:{follow:-110}},
+  {k:'walk',hint:'Ponha a vanguarda no campo',to:[[400,'ALJUBARROTA']]},
+  {k:'cast',add:[F(700,CAV('#a8261c'),1,-1,'c1'),F(770,CAV('#c8962c'),1,-1,'c2'),F(840,CAV('#a8261c',{carry:'bow'}),1,-1,'c3'),F(900,CAV('#c8962c',{carry:'bow'}),1,-1,'c4')]},
+  {k:'card',c:[['A TROMBETA CASTELHANA','Deu sinal a trombeta Castelhana, horrendo, fero, ingente e temeroso; ouviu-o o monte Artabro, e o Guadiana atrás tornou as ondas de medroso. As mães apertam os filhos ao peito.'],
+    ['A INCERTA GUERRA','Começa-se a travar a incerta guerra. Pelo espesso ar vêm os tiros e as setas; os de Castela são muitos, e os Portugueses poucos.']]},
+  {k:'dodge',secs:11,from:['c3','c4'],obj:'spear',rate:.8,hint:'Sustente a vanguarda sob as setas',hurt:'Uma seta!'},
+  {k:'card',c:[['NUNO','Está ali Nuno, como o fortíssimo leão nos outeiros de Ceita, cercado dos cavaleiros que o perseguem com as lanças. Sentiu Joane a afronta que passava o seu Condestabre, e corre a acudir-lhe, dizendo aos seus: vedes-me aqui, Rei vosso e companheiro.']]},
+  {k:'mash',gain:.06,decay:.1,hint:'Rompa as fileiras de Castela',on:(st,v)=>{st.hero.x=400+v*200;['c1','c2','c3','c4'].forEach((id,i)=>{const c=st.byId(id);if(c)c.x=700+i*70+v*200;});}},
+  {k:'card',c:[['O CAMPO','O campo vai deixando ao vencedor o Castelhano, já desbaratado. Morre ali o Mestre de Santiago. O vencedor Joane está no campo os dias costumados, em grande glória, e com ofertas e romarias dá graças a Quem lhe deu a vitória.']]}
+]};
+
+EP.sonho={hero:{x:300,o:MANUEL},steps:[
+  {k:'bg',v:'paco',o:{}},
+  {k:'card',c:[['OS SUCESSORES','Despois de Joane vêm Duarte e Afonso, que passa à África, e Joane, segundo do nome, que manda por terra mensageiros a descobrir o Oriente. Mas morre antes de ver o fim, e o Reino vem a Emanuel, que tomou o pensamento com o Reino.'],
+    ['O LEITO','«Estando já deitado no áureo leito,\nOnde imaginações mais certas são,\nRevolvendo contino no conceito\nDe seu ofício e sangue a obrigação,']]},
+  {k:'hold',secs:4,hint:'Adormeça',on:(st,v)=>{st.hero.o=Object.assign({},MANUEL,{lie:v>.6});}},
+  {k:'bg',v:'costa',o:{palms:[[90,1.2],[200,1],[760,1.1],[880,1.3]]}},
+  {k:'cast',add:[F(560,RIO('#5a6a7a'),1.15,-1,'ga'),F(660,RIO('#6a7a6a'),1.1,-1,'in')]},
+  {k:'card',c:[['A PRIMA ESFERA','Sonha que sobe tão alto que toca a primeira esfera, e vê mundos e nações. Lá, junto de onde nasce o dia, vê nascer de altos montes duas claras fontes, entre aves agrestes e feras, onde nunca pisaram pés humanos.'],
+    ['DOUS HOMENS','Das águas saem dois homens muito velhos, de aspeito venerando, com gotas que lhes caem dos cabelos, a cor baça e a barba comprida, coroados de ramos e ervas não conhecidas.'],
+    ['O GANGES','«Eu sou o ilustre Ganges, que na terra\nCeleste tenho o berço verdadeiro;\nEstoutro é o Indo, Rei que, nesta serra\nQue vês, seu nascimento tem primeiro.\nCustar-t\'-emos contudo dura guerra;\nMas, insistindo tu, por derradeiro,\nCom não vistas vitórias, sem receio\nA quantas gentes vês porás o freio.»']]},
+  {k:'rm',ids:['ga','in']},
+  {k:'bg',v:'paco',o:{}},
+  {k:'fn',f:st=>{st.hero.o=MANUEL;}},
+  {k:'cast',add:[F(560,GAMA,1,-1,'gm'),F(640,PAULO,1,-1,'pg'),F(720,{tunic:'#4a6a34',hose:'#3a2414',hat:'cap',beard:'short',hair:'#5a3a1a'},1,-1,'nc')]},
+  {k:'card',c:[['O CONSELHO','Acorda Emanuel com grande alteração de pensamento. Chama os senhores a conselho, diz-lhes as figuras da visão, e determinam o náutico aparelho.'],
+    ['A CHAVE','«Eu, que bem mal cuidava que em efeito\nSe pusesse o que o peito me pedia,\nQue sempre grandes coisas deste jeito,\nPres[s]ago, o coração me prometia,\nNão sei por que razão, por que respeito,\nOu por que bom sinal que em mi se via,\nMe põe o ínclito Rei nas mãos a chave\nDeste cometimento grande e grave.'],
+    ['OS COMPANHEIROS','Gama aceita a empresa. Oferece-se a acompanhá-lo o seu caro irmão, Paulo da Gama; junta-se-lhe Nicolau Coelho, de trabalhos mui grande sofredor, e gente manceba de grande esforço.']]}
+]};
+
+
+/* ---------- Canto IV: a partida de Belém ---------- */
+EP.belem={hero:{x:230,o:GAMA},steps:[
+  {k:'bg',v:'praia',o:{capela:120}},
+  {k:'cast',add:[F(170,FRADE,1,1,'f1'),F(110,FRADE,1,1,'f2'),F(60,MAR1,1,1,'m1'),
+    F(520,MAE,1,-1,'mae'),F(580,ESPOSA,1,-1,'esp'),F(650,MAR2,1,-1,'m2'),F(700,MAE,.9,-1,'mae2'),
+    {t:'batel',x:840,y:FLOOR+6,s:1.2,dir:-1,id:'bt'}]},
+  {k:'card',c:[
+    ['O PORTO DE ULISSEIA','«E já no porto da ínclita Ulisseia,\nCum alvoroço nobre e cum desejo\n(Onde o licor mistura e branca areia\nCo salgado Neptuno o doce Tejo)',VIG({t:'nau',x:280,y:330,s:.8,dir:-1,furled:true})],
+    ['O REI DE MELINDE','Quem conta é Vasco da Gama, ao Rei de Melinde. Na praia de Lisboa juntam-se os soldados, de várias cores e várias artes, e nas naus os ventos sossegados ondeiam os estandartes.'],
+    ['A ALMA PERA A MORTE','«Despois de aparelhados, desta sorte,\nDe quanto tal viagem pede e manda,\nAparelhámos a alma pera a morte,\nQue sempre aos nautas ante os olhos anda.'],
+    ['O SANTO TEMPLO','«Partimo-nos assi do santo templo\nQue nas praias do mar está assentado,\nQue o nome tem da terra, pera exemplo,\nDonde Deus foi em carne ao mundo dado.']]},
+  {k:'set',id:'f1',p:{follow:-60}},{k:'set',id:'f2',p:{follow:-120}},{k:'set',id:'m1',p:{follow:-175}},
+  {k:'walk',hint:'Em procissão, caminhe para os batéis',to:[[470,'A PRAIA DE BELÉM']]},
+  {k:'card',c:[['A GENTE DA CIDADE','Vem a gente da cidade, uns por amigos, outros por parentes, outros só por ver. Com mil religiosos em procissão solene, a Deus orando, os navegantes caminham para os batéis, e todos os julgam já perdidos.'],
+    ['Ó FILHO','«Qual vai dizendo: - «Ó filho, a quem eu tinha\nSó pera refrigério e doce emparo\nDesta cansada já velhice minha,\nQue em choro acabará, penoso e amaro',VIG(F(200,MAE,1,1),F(360,MAR1,1,-1))],
+    ['Ó DOCE E AMADO ESPOSO','«Qual em cabelo: - «Ó doce e amado esposo,\nSem quem não quis Amor que viver possa,\nPorque is aventurar ao mar airoso\nEssa vida que é minha e não é vossa?',VIG(F(200,ESPOSA,1,1),F(360,MAR2,1,-1))],
+    ['A BRANCA AREIA','Os velhos e os meninos seguem-nos. Os montes mais perto respondem, quase movidos de piedade, e as lágrimas banham a branca areia.']]},
+  {k:'set',id:'mae',p:{o:{stoop:.3}}},{k:'set',id:'esp',p:{o:{stoop:.2}}},
+  {k:'walk',hint:'Passe entre as mães e as esposas',to:[[760,'OS BATÉIS']]},
+  {k:'hold',secs:3.5,hint:'Embarque sem alevantar a vista',on:(st,v)=>{st.hero.o=Object.assign({},GAMA,{bowA:.3*v});}},
+  {k:'card',c:[['SEM O DESPEDIMENTO','«Nós outros, sem a vista alevantarmos\nNem a mãe, nem a esposa, neste estado,\nPor nos não magoarmos, ou mudarmos\nDo propósito firme começado,'],
+    ['O COSTUME','Gama determina que embarquem assim, sem a despedida costumada, que, sendo boa usança de amor, magoa mais quem parte e quem fica.']]},
+  {k:'cast',add:[F(-40,VELHO,1.05,1,'velho')]},
+  {k:'anim',secs:2.6,f:(st,p)=>{st.byId('velho').x=-40+p*250;}},
+  {k:'anim',secs:1.6,f:(st,p)=>{const v=st.byId('velho');v.dir=Math.sin(p*Math.PI*6)>0?1:-1;st.hero.dir=-1;}},
+  {k:'card',c:[['UM VELHO','«Mas um velho, d\'aspeito venerando,\nQue ficava nas praias, entre a gente,\nPostos em nós os olhos, meneando\nTrês vezes a cabeça, descontente,',VIG(F(280,VELHO,1,1))],
+    ['Ó GLÓRIA DE MANDAR','- «Ó glória de mandar, ó vã cobiça\nDesta vaidade a quem chamamos Fama!\nÓ fraudulento gosto, que se atiça\nCüa aura popular, que honra se chama!'],
+    ['O VELHO DO RESTELO','Chama à Fama dura inquietação da alma e da vida, fonte de desamparos, consumidora de fazendas, de reinos e de impérios. Pergunta a que novos desastres levará estes reinos e esta gente, com promessas de reinos e de minas de ouro.'],
+    ['O ISMAELITA','Se é a guerra que buscam, diz, não têm junto de si o Ismaelita, com quem sempre terão guerras de sobra? Porque vão buscar outro inimigo tão longe, deixando crescer o de casa, despovoando o reino antigo?'],
+    ['O PRIMEIRO','Amaldiçoa o primeiro que no mundo pôs velas em seco lenho, e lembra Prometeu, que deu ao homem o fogo, Faetonte, que tomou o carro do pai, e Ícaro, que deu o nome a um mar.']]}
+]};
+
+/* ---------- Canto V: a viagem ---------- */
+EP.viagem={hero:{x:150,kind:'ship',y:470,dir:1,o:GAMA},steps:[
+  {k:'bg',v:'mar',o:{land:26}},
+  {k:'card',c:[['BOA VIAGEM','Vociferando estava, quando abrimos\nAs asas ao sereno e sossegado\nVento, e do porto amado nos partimos.',VIG({t:'nau',x:280,y:330,s:.8,dir:1})],
+    ['1497','Cursos do Sol catorze vezes cento,\nCom mais noventa e sete, em que corria,\nQuando no mar a armada se estendia.']]},
+  {k:'walk',hint:'Navegue para o largo',to:[[820,'O MAR OCEANO']]},
+  {k:'card',c:[['O CARO TEJO','Pouco e pouco desaparecem os montes da pátria. Fica o caro Tejo e a fresca serra de Sintra, e na amada terra fica também o coração.\nE, já despois que toda se escondeu,\nNão vimos mais, enfim, que mar e céu.']]},
+  {k:'fn',f:st=>{st.hero.vis=false;}},
+  {k:'bg',v:'mapa',o:{path:1}},
+  {k:'cast',add:[{t:'rota',x:0,p:0,id:'r'}]},
+  {k:'hold',secs:5,hint:'Navegue ao longo da costa de África',on:(st,v)=>{st.byId('r').p=v*.36;}},
+  {k:'card',c:[['AS NOVAS ILHAS','«Assi fomos abrindo aqueles mares,\nQue geração algüa não abriu,\nAs novas Ilhas vendo e os novos ares\nQue o generoso Henrique descobriu;'],
+    ['MADEIRA E CABO VERDE','Passam a grande ilha da Madeira, a primeira que os Portugueses povoaram, e a estéril costa de Massília, onde os Azenegues pastam o gado. Passam o rio Sanagá e o cabo a que os nossos chamam Cabo Verde, e as Canárias, e tomam porto na ilha de Santiago para fazer mantimento.']]},
+  {k:'hold',secs:5,hint:'Sempre para o Austro a aguda proa',on:(st,v)=>{st.byId('r').p=.36+v*.32;}},
+  {k:'card',c:[['A SERRA LIOA','Deixam a Serra Lioa, o Cabo das Palmas, a ilha de São Tomé, o reino do Congo, por onde passa o Zaire. Cruzam a linha onde o meio do Mundo é limitado.'],
+    ['A NOVA ESTRELA','«Já descoberto tínhamos diante,\nLá no novo Hemispério, nova estrela,\nNão vista de outra gente, que, ignorante,\nAlguns tempos esteve incerta dela.'],
+    ['O LUME VIVO','«Vi, claramente visto, o lume vivo\nQue a marítima gente tem por santo,\nEm tempo de tormenta e vento esquivo,\nDe tempestade escura e triste pranto.'],
+    ['A TROMBA','Viram também as nuvens, por um largo cano, sorver as águas do Oceano: a coluna cresce como a sanguessuga que se enche de sangue, e depois a nuvem voa pelo céu e torna a chover sobre o mar a água sem o sal.']]},
+  {k:'hold',secs:5,hint:'Siga para o sul',on:(st,v)=>{st.byId('r').p=.68+v*.24;}},
+  {k:'card',c:[['TERRA! TERRA!','Cinco vezes a Lua mostrou o rosto antes de um marinheiro bradar terra. Desembarcam numa larga baía e, com o astrolábio, Gama toma na praia a altura do Sol.'],
+    ['FERNÃO VELOSO','Fernão Veloso vai com os da terra ver como vivem, e volta pelo monte mais depressa do que foi. Na luta, Gama é ferido numa perna, e a armada torna a dar as velas ao vento.',VIG(F(280,VELOSO,1,1))],
+    ['OULÁ, VELOSO','- «Oulá, Veloso amigo! Aquele outeiro\nÉ milhor de decer que de subir!»']]}
+]};
+
+/* ---------- Canto V: o Adamastor ---------- */
+EP.adamastor={hero:{x:160,kind:'ship',y:470,dir:1,o:GAMA},steps:[
+  {k:'bg',v:'mar',o:{night:true,stars:true}},
+  {k:'card',c:[['CINCO SÓIS','«Porém já cinco Sóis eram passados\nQue dali nos partíramos, cortando\nOs mares nunca d\'outrem navegados,\nPròsperamente os ventos assoprando,\nQuando üa noute, estando descuidados\nNa cortadora proa vigiando,\nüa nuvem que os ares escurece,\nSobre nossas cabeças aparece.']]},
+  {k:'walk',hint:'Vigie na cortadora proa',to:[[560,'O MAR NUNCA NAVEGADO']]},
+  {k:'cast',add:[{t:'nuvem',x:600,y:-60,w:560,h:200,id:'nv'}]},
+  {k:'anim',secs:2.4,f:(st,p)=>{st.byId('nv').y=-60+p*210;}},
+  {k:'bg',v:'mar',o:{night:true,storm:true}},
+  {k:'card',c:[['Ó POTESTADE','- «Ó Potestade (disse) sublimada:\nQue ameaço divino ou que segredo\nEste clima e este mar nos apresenta,\nQue mor cousa parece que tormenta?»']]},
+  {k:'rm',ids:['nv']},
+  {k:'cast',add:[{t:'adamastor',x:690,y:470,s:1.22,fade:0,id:'ad'}]},
+  {k:'fn',f:st=>{st.hero.x=300;}},
+  {k:'anim',secs:2.6,f:(st,p)=>{st.byId('ad').fade=p;shake(.1,2);}},
+  {k:'card',c:[['ÜA FIGURA','«Não acabava, quando üa figura\nSe nos mostra no ar, robusta e válida,\nDe disforme e grandíssima estatura;\nO rosto carregado, a barba esquálida,\nOs olhos encovados, e a postura\nMedonha e má e a cor terrena e pálida;\nCheios de terra e crespos os cabelos,\nA boca negra, os dentes amarelos.'],
+    ['O COLOSSO','Tão grande de membros que era um segundo Colosso de Rodes. Fala com voz horrenda e grossa, que parece sair do mar profundo, e a todos se arrepiam as carnes e o cabelo.'],
+    ['Ó GENTE OUSADA','Chama-lhes gente ousada, mais que quantas no mundo cometeram grandes cousas, que quebra os vedados términos e ousa navegar os seus longos mares, nunca arados de lenho estranho ou próprio.']]},
+  {k:'bal',secs:12,force:1.8,hint:'Mantenha a nau direita',lose:'A nau aderna!'},
+  {k:'card',c:[['OS DANOS','Prediz que quantas naus fizerem esta viagem terão por inimiga esta paragem, com ventos e tormentas desmedidas, e que fará da primeira armada que passar castigo maior que o perigo. Do primeiro Ilustre que a ventura levar à fama será sepultura.'],
+    ['OS DOUS AMANTES','Outro virá, de honrada fama, com a fermosa dama que Amor lhe deu. Sairão vivos de um cru naufrágio para verem morrer de fome os filhos, e na espessura, abraçados, soltarão as almas.'],
+    ['QUEM ÉS TU?','«Mais ia por diante o monstro horrendo,\nDizendo nossos Fados, quando, alçado,\nLhe disse eu: - «Quem és tu? Que esse estupendo\nCorpo, certo me tem maravilhado!»'],
+    ['O CABO TORMENTÓRIO','«Eu sou aquele oculto e grande Cabo\nA quem chamais vós outros Tormentório,\nNunca foi conhecido de Ptolomeu, nem de Pompónio, nem de Estrabo, nem de Plínio. Nele acaba toda a costa de África.'],
+    ['ADAMASTOR','Foi um dos filhos da Terra, como Encélado, Egeu e o Centímano, e chamou-se Adamastor. Na guerra contra Júpiter foi capitão do mar, buscando a armada de Neptuno, por amor de Tétis, a esposa de Peleu, que viu sair nua na praia com as filhas de Nereu.'],
+    ['O ENGANO','Dóris prometeu-lhe a Ninfa. Uma noite viu de longe o gesto lindo de Tétis e correu a abraçá-la.\nEstando cum penedo fronte a fronte,\nQu\'eu polo rosto angélico apertava,\nNão fiquei homem, não; mas mudo e quedo\nE, junto dum penedo, outro penedo!'],
+    ['O CASTIGO','Converte-se-me a carne em terra dura;\nEm penedos os ossos se fizeram;\nEstes membros que vês, e esta figura,\nPor estas longas águas se estenderam.']]},
+  {k:'anim',secs:2.6,f:(st,p)=>{st.byId('ad').fade=1-p;}},
+  {k:'rm',ids:['ad']},
+  {k:'bg',v:'mar',o:{night:true,stars:true}},
+  {k:'card',c:[['DESFEZ-SE A NUVEM','«Assi contava; e, cum medonho choro,\nSúbito d\'ante os olhos se apartou;\nDesfez-se a nuvem negra, e cum sonoro\nBramido muito longe o mar soou.'],
+    ['A PRECE','Gama levanta as mãos ao santo coro dos Anjos e pede a Deus que remova os duros casos que Adamastor contou futuros.']]},
+  {k:'bg',v:'mar',o:{land:520}},
+  {k:'card',c:[['A TERRA ALTA','«Já Flégon e Piróis vinham tirando,\nCos outros dous, o carro radiante,\nQuando a terra alta se nos foi mostrando\nEm que foi convertido o grão Gigante.']]},
+  {k:'walk',hint:'Dobre o Cabo',to:[[820,'O CABO TORMENTÓRIO']]},
+  {k:'card',c:[['SÃO BRÁS','Ao longo da costa tomam terra segunda vez. A gente dali, posto que todos sejam Etíopes, é mais humana no trato que os outros, e recebe-os com bailos e festas.'],
+    ['OS BONS SINAIS','Passam o ilhéu onde chegou a primeira armada que descobriu o Cabo, vencem uma corrente com a força do vento, e no dia dos três Reis tomam outro porto num rio a que dão o nome desse dia. Cansados de não achar sinal da Índia, chegam a um rio onde há batéis à vela e gente que fala algumas palavras Arábias. Pelas novas que ali têm, ao rio fica o nome dos Bons Sinais.'],
+    ['A DOENÇA','Ali uma doença crua e feia leva a vida a muitos: as gengivas incham na boca, e a carne cresce e apodrece. Despois de Moçambique e Mombaça, chegam enfim ao porto seguro do Rei de Melinde.'],
+    ['ENEIAS E ULISSES','«Julgas agora, Rei, se houve no mundo\nGentes que tais caminhos cometessem?\nCrês tu que tanto Eneias e o facundo\nUlisses pelo mundo se estendessem?\nAssim acaba Gama a sua história, e todos se admiram. O Poeta lamenta que os Portugueses não estimem as Musas, como Alexandre estimava Homero e Augusto a Virgílio.']]}
+]};
+
+
+/* ===== CANTOS VI A X ===== */
+
+/* ---------- Canto VI: Neptuno, os Doze de Inglaterra, a tempestade ---------- */
+EP.neptuno={hero:{x:200,kind:'ship',y:470,dir:1,o:GAMA},steps:[
+  {k:'bg',v:'mar',o:{}},
+  {k:'card',c:[['A PARTIDA DE MELINDE','O Rei de Melinde festeja os Portugueses com jogos e danças, e dá-lhes um piloto fiel. Gama parte com ele pelas ondas do Oriente.']]},
+  {k:'walk',hint:'Navegue para o Oriente',to:[[560,'O MAR DO ORIENTE']]},
+  {k:'fn',f:st=>{st.hero.vis=false;}},
+  {k:'bg',v:'fundo',o:{}},
+  {k:'cast',add:[F(600,NEPTUNO,1.25,-1,'ne'),F(340,BACO,1.05,1,'ba'),F(720,NINFA('#bcd8d0'),1,-1,'n1'),F(800,{fem:true,robe:'#d8c8e0',hair:'#c8962c',longHair:true,hat:'crown'},1,-1,'am')]},
+  {k:'card',c:[['O REINO DE NEPTUNO','Baco, vendo o Céu determinado a fazer de Lisboa nova Roma, desce aos paços de Neptuno.\nNo mais interno fundo das profundas\nCavernas altas, onde o mar se esconde,\nLá donde as ondas saem furibundas\nQuando às iras do vento o mar responde,'],
+    ['OS PAÇOS','O fundo é de areia de prata fina; as torres altas são de massa cristalina, que se não sabe se é cristal ou diamante. Nas portas de ouro fino estão esculpidos os elementos, a guerra dos Deuses com os Gigantes, e Neptuno ferindo a terra, de que as gentes houveram o cavalo, e a oliveira de Minerva.'],
+    ['O CONSÍLIO DO MAR','Neptuno manda Tritão chamar os Deuses do mar. Vem o padre Oceano com os filhos, Nereu com Dóris, o profeta Proteu, a linda esposa de Neptuno, e os outros. Baco queixa-se de que os Portugueses lhes tomam o mar, e pede que os afoguem. Todos se acendem em ira, e mandam a Éolo que solte os ventos.']]},
+  {k:'rm',ids:['ne','ba','n1','am']},
+  {k:'bg',v:'mar',o:{night:true,stars:true}},
+  {k:'fn',f:st=>{st.hero.vis=true;}},
+  {k:'card',c:[['O QUARTO DA MODORRA','Os marinheiros que vigiam de noite, vencidos do sono, pedem um conto para passar o tempo. Leonardo quer contos de amores; Veloso diz que não é justo tratar branduras em tanta aspereza, e conta os Doze de Inglaterra.'],
+    ['OS DOZE DE INGLATERRA','Na corte Inglesa, os cortesãos disseram que provariam com armas que doze damas não mereciam ser damas. Nenhum Inglês quis defendê-las, e o Duque de Alencastro, que conhecia os Portugueses, aconselhou-as a pedir doze cavaleiros de Portugal.'],
+    ['O GRÃO MAGRIÇO','Onze vão por mar; Magriço, desejoso de ver as cousas grandes, vai por terra, e falta no dia assinalado. Já os onze estão no campo contra os doze, quando entra um cavaleiro: era o grão Magriço, que abraça os companheiros. Vencem os Portugueses, e as damas ficam com a honra.']]},
+  {k:'bg',v:'mar',o:{night:true,storm:true}},
+  {k:'card',c:[['A TEMPESTADE','Ainda Veloso contava, quando o mestre, que olha as nuvens, manda tomar as velas. A nau grande de Paulo da Gama leva o masto quebrado e vai quási toda alagada; a de Coelho escapa, porque o mestre amainou antes que desse o vento. Os raios de Vulcano nunca foram tão vivos.']]},
+  {k:'bal',secs:13,force:1.9,hint:'Mantenha a nau direita na tormenta',lose:'A nau aderna!'},
+  {k:'card',c:[['A ORAÇÃO','- «Divina Guarda, angélica, celeste,\nQue os céus, o mar e terra senhoreias:\nTu, que a todo Israel refúgio deste\nPor metade das águas Eritreias;'],
+    ['AS NINFAS','Vénus vê que é obra de Baco, e manda as Ninfas pôr grinaldas sobre os cabelos louros. Os ventos, à vista delas, perdem as forças e rendem-se; Oritia abranda Bóreas, Galateia Noto, e assim os outros.']]},
+  {k:'bg',v:'mar',o:{land:400}},
+  {k:'walk',hint:'Navegue para a terra alta',to:[[760,'A COSTA DA ÍNDIA']]},
+  {k:'card',c:[['CALECUT','Já a manhã dá nos outeiros por onde soa o Ganges, quando da gávea os marinheiros enxergam terra alta.\n- «Terra é de Calecu, se não me engano.\n«Esta é, por certo, a terra que buscais\nDa verdadeira Índia, que aparece;\nE se do mundo mais não desejais,\nVosso trabalho longo aqui fenece.»'],
+    ['OS GIOLHOS NO CHÃO','Gama não pode sofrer mais de alegria: com os giolhos no chão e as mãos ao Céu, agradece a Deus a mercê grande.']]}
+]};
+
+/* ---------- Canto VII: Calecut, Monçaide, o Samorim ---------- */
+EP.calecute={hero:{x:160,o:GAMA},steps:[
+  {k:'bg',v:'cidade',o:{}},
+  {k:'cast',add:[F(100,MAR1,1,1,'m1'),F(60,MAR2,1,1,'m2'),F(420,MONCAIDE,1,-1,'mo')]},
+  {k:'set',id:'m1',p:{follow:-60}},{k:'set',id:'m2',p:{follow:-110}},
+  {k:'card',c:[['A ÍNDIA','A Índia jaz além do Indo e aquém do Ganges. Calecut é cabeça do Malabar, e o senhor dela se intitula Samorim.'],
+    ['MONÇAIDE','Gama manda um mensageiro a terra. Um Mouro de Berberia, que sabe a língua Hispana, lhe pergunta quem o trouxe tão longe da pátria Lusitana. Chama-se Monçaide, e vai com ele às naus, onde Gama o abraça, ouvindo clara a língua de Castela, e lhe pergunta pela terra.'],
+    ['A LEI','Monçaide conta das terras, dos Reis, dos Brâmenes e dos Naires, e de como o Samorim está fora da cidade.']]},
+  {k:'cast',add:[F(560,CATUAL,1,-1,'ca')]},
+  {k:'walk',hint:'Desembarque e vá ao encontro do Catual',to:[[400,'CALECUT']]},
+  {k:'card',c:[['O CATUAL','Na praia espera-o um regedor do Reino, que na sua língua se chama Catual, rodeado de Naires. Oferece-lhe um leito portátil, que é levado aos ombros dos homens, e caminham para onde o Rei o espera, com Monçaide a interpretar.'],
+    ['O TEMPLO','Entram num templo sumptuoso. Ali estão figuras de deidades esculpidas em pau e em pedra: um com cornos, como Júpiter Amon; outro com muitos rostos, como Jano; outro com muitos braços, como Briareu; e os cristãos olhos estão maravilhados.']]},
+  {k:'set',id:'ca',p:{follow:80}},{k:'set',id:'mo',p:{follow:140}},
+  {k:'bg',v:'paco',o:{}},
+  {k:'fn',f:st=>{st.hero.x=160;}},
+  {k:'cast',add:[F(760,SAMORIM,1.15,-1,'sa')]},
+  {k:'set',id:'sa',p:{y:FLOOR-6}},
+  {k:'walk',hint:'Atravesse a sala até ao Samorim',to:[[580,'O PAÇO DO SAMORIM']]},
+  {k:'card',c:[['O SAMORIM','O Samorim jaz numa camilha de grande preço, cingido de um pano de ouro e com gemas na cabeça. Um velho de joelhos lhe dá a folha da erva ardente. Um Brâmene leva o Gama, que se assenta junto ao leito.'],
+    ['A EMBAIXADA','- «Um grande Rei, de lá das partes onde\nO Céu volúbil, com perpétua roda,\nDa terra a luz solar co a Terra esconde,\nTingindo, a que deixou, de escura noda,\nGama diz que o seu Rei, ouvindo a fama do Samorim, lhe manda oferecer amizade e trato, e que, se aceitar os pactos, terá a ajuda dele.'],
+    ['A RESPOSTA','O Rei responde que recebe com alegria a embaixada, mas que despois tomará conselho. Entretanto, Gama pode descansar do trabalho. O Catual quer saber de Monçaide quem é aquela gente.']]}
+]};
+
+/* ---------- Canto VIII: as bandeiras, a prisão de Gama ---------- */
+EP.bandeiras={hero:{x:200,o:PAULO},steps:[
+  {k:'bg',v:'praia',o:{naus:[[300,.36],[540,.42]]}},
+  {k:'cast',add:[F(320,CATUAL,1,-1,'ca'),{t:'banner2',x:520,id:'b1'},{t:'banner2',x:640,cross:false,col:'#2a4a8a',id:'b2'},{t:'banner2',x:760,col:'#c8962c',cross:false,id:'b3'}]},
+  {k:'card',c:[['AS BANDEIRAS','O Catual vai às naus, e Paulo da Gama lhe mostra as figuras pintadas nas bandeiras de seda, que contam os feitos dos Portugueses.']]},
+  {k:'walk',hint:'Mostre ao Catual as bandeiras',to:[[480,'A PRIMEIRA BANDEIRA'],[600,'A SEGUNDA BANDEIRA'],[720,'A TERCEIRA BANDEIRA']]},
+  {k:'card',c:[['LUSO E ULISSES','A primeira figura é Luso, de quem a terra tomou o nome; despois Ulisses, que edificou Lisboa; Viriato, pastor e capitão; e Sertório.'],
+    ['EGAS MONIZ','«Vê-lo cá vai cos filhos a entregar-se,\nA corda ao colo, nu de seda e pano,\nPorque não quis o Moço sujeitar-se,\nComo ele prometera, ao Castelhano.'],
+    ['OS OUTROS','Mostra o primeiro Afonso, D. Fuas Roupinho, os que tomaram Lisboa, o Sacerdote que brandiu a espada, Nuno Álvares, os Infantes Pedro e Henrique, e diz que muitos outros os pintores também pintariam, mas falta-lhes pincel e cores: honra, prémio e favor.']]},
+  {k:'rm',ids:['b1','b2','b3','ca']},
+  {k:'bg',v:'paco',o:{}},
+  {k:'fn',f:st=>{st.hero.o=GAMA;st.hero.x=200;}},
+  {k:'cast',add:[F(760,SAMORIM,1.15,-1,'sa'),F(620,MOURO('#f6efdc'),1,-1,'mu')]},
+  {k:'set',id:'sa',p:{y:FLOOR-6}},
+  {k:'card',c:[['O SONHO DO SACERDOTE','Os arúspices fazem sacrifícios e veem sinais de mal que lhes há-de vir daquela gente. Baco aparece em sonhos a um sacerdote Mouro na figura de Mafamede, e diz-lhe que se guarde do inimigo que vem pelo mar.'],
+    ['AS PEITAS','Os Mouros, com peitas de ouro e dádivas secretas, ganham os Catuais e dizem ao Rei que os Portugueses são piratas, que andam a roubar pelo mar.'],
+    ['A PERGUNTA DO REI','O Samorim chama Gama e diz-lhe que é informado que a embaixada é falsa, e que, se forem desterrados ou ladrões, o diga sem temor.']]},
+  {k:'walk',hint:'Vá diante do Rei',to:[[560,'O PAÇO DO SAMORIM']]},
+  {k:'card',c:[['A DEFESA','Gama responde que, se fossem ladrões, não viriam de tão longe. Há muitos anos que os antigos Reis de Portugal propuseram vencer os perigos do mar e saber onde estavam as derradeiras praias que ele lava; e assim o seu Rei o mandou.'],
+    ['O CATUAL CORRUPTO','O Rei, convencido, manda-o às naus. Mas o Catual, corrupto, detém-no em terra, e pensa como lhe há-de abrasar as naus, para que nenhuma torne à pátria.']]},
+  {k:'cast',add:[F(300,CATUAL,1,1,'ca'),F(380,MOURO('#c8962c',{carry:'spear'}),1,-1,'g1')]},
+  {k:'hold',secs:6,hint:'Espere com firmeza, preso em terra',on:(st,v)=>{st.hero.o=Object.assign({},GAMA,{bowA:.1});}},
+  {k:'card',c:[['A FAZENDA','Vem a fazenda a terra, aonde logo\nA agasalhou o infame Catual;\nCo ela ficam Álvaro e Diogo,\nQue a pudessem vender pelo que val.'],
+    ['SOLTO','Por ela o solta, crendo que ali tinha\nPenhor bastante, donde recebesse\nInteresse maior do que lhe vinha\nSe o Capitão mais tempo detivesse.\nGama torna às naus e lá se deixa estar, vagaroso, para ver o que sucede.']]}
+]};
+
+/* ---------- Canto IX: a partida, a Ilha dos Amores ---------- */
+EP.ilha={hero:{x:200,kind:'ship',y:470,dir:1,o:GAMA},steps:[
+  {k:'bg',v:'mar',o:{land:26}},
+  {k:'card',c:[['A PARTIDA','Os dois feitores ficam presos em terra. Gama retém nas naus alguns mercadores ricos que vieram vender pedraria. O Rei manda os feitores com a fazenda, e Gama, tornando alguns dos presos, parte costa abaixo, levando alguns Malabares e certos sinais do que achara, em busca da pátria.']]},
+  {k:'walk',hint:'Navegue de volta à pátria',to:[[700,'O MAR DE ÍNDIA']]},
+  {k:'fn',f:st=>{st.hero.vis=false;}},
+  {k:'bg',v:'olimpo',o:{}},
+  {k:'cast',add:[F(400,VENUS,1.1,1,'ve'),F(560,{dress:'nude',skin:'#efd2b2',loin:'#e8b8c0',hair:'#c8962c',wings:true,wingCol:'#f6efdc',carry:'bow'},.8,-1,'cu')]},
+  {k:'card',c:[['VÉNUS E CUPIDO','A Deusa Cípria ordena dar aos navegantes algum repouso. Quer preparar-lhes no meio do mar uma ínsula divina, onde as Ninfas do Oceano os recebam.'],
+    ['AS SETAS','Vai buscar o filho, que nos montes Idálios está com os seus forjando setas. Pede-lhe que fira as Ninfas, para que amem os Portugueses. Cupido tira as setas, e as Ninfas, feridas, vão às ondas esperar as naus.']]},
+  {k:'rm',ids:['ve','cu']},
+  {k:'bg',v:'mar',o:{}},
+  {k:'fn',f:st=>{st.hero.vis=true;st.hero.x=160;}},
+  
+  {k:'card',c:[['A ILHA','De longe a Ilha viram, fresca e bela,\nQue Vénus pelas ondas lha levava\n(Bem como o vento leva branca vela)\nPera onde a forte armada se enxergava;\nMas firme a fez e imóbil, como viu que os nautas a viam, como Delos.']]},
+  {k:'walk',hint:'Navegue para a ilha',to:[[700,'A ILHA DOS AMORES']]},
+  {k:'bg',v:'ilha',o:{}},
+  {k:'fn',f:st=>{st.hero.kind='fig';st.hero.y=FLOOR;st.hero.x=140;st.hero.o=GAMA;}},
+  {k:'cast',add:[F(90,VELOSO,1,1,'vl'),F(40,{tunic:'#2a4a8a',hose:'#3a2414',hat:'cap',hair:'#5a3a1a'},1,1,'le')]},
+  {k:'card',c:[['O VALE AMENO','Três fermosos outeiros se mostram; num vale ameno as águas claras se ajuntam. Mil árvores sobem ao céu, com laranjas, limões, cidras e romãs, e flores de todas as cores.'],
+    ['VELOSO','Os soldados vão à caça pelo arvoredo, e começam a ver as Ninfas por entre os ramos. Veloso, espantado, dá um grande grito: sigamos estas Deusas e vejamos se são fantásticas, se verdadeiras.']]},
+  {k:'cast',add:[F(620,NINFA('#bcd8d0'),1,-1,'n1'),F(760,NINFA('#e8b8c0'),1,-1,'n2'),F(860,NINFA('#d8c8e0'),1,-1,'n3')]},
+  {k:'set',id:'vl',p:{follow:-60}},{k:'set',id:'le',p:{follow:-120}},
+  {k:'anim',secs:2.4,f:(st,p)=>{st.byId('n1').x=620+p*300;st.byId('n2').x=760+p*300;st.byId('n3').x=860+p*300;st.byId('n1').dir=1;st.byId('n2').dir=1;st.byId('n3').dir=1;}},
+  {k:'walk',hint:'Atravesse o arvoredo',to:[[640,'O ARVOREDO']]},
+  {k:'cast',add:[F(860,TETIS,1.1,-1,'te')]},
+  {k:'card',c:[['LEONARDO','Leonardo, soldado de bom parecer, a quem o amor sempre foi desventurado, corre atrás de uma Ninfa que lhe foge, e pede-lhe que espere, que não canse; e ela, ouvindo-o, já não foge tanto.'],
+    ['TÉTIS','üa delas, maior, a quem se humilha\nTodo o coro das Ninfas e obedece,\nQue dizem ser de Celo e Vesta Filha,\nO que no gesto belo se parece,\nRecebe o Capitão ilustre com pompa honesta e régia, e diz-lhe que ali veio por alta influição do fado, para lhe descobrir os segredos da terra e do mar.'],
+    ['O PRÉMIO','Tomando-o pela mão, o leva e guia\nPera o cume dum monte alto e divino,\nNo qual üa rica fábrica se erguia,\nDe cristal toda e de ouro puro e fino.\nAs Ninfas do Oceano, Tétis e a Ilha angélica não são senão as honras que a vida fazem sublimada: o prémio que o mundo guarda aos feitos grandes.']]}
+]};
+
+/* ---------- Canto X: o banquete, a Máquina do Mundo, o regresso ---------- */
+EP.maquina={hero:{x:200,o:GAMA},steps:[
+  {k:'bg',v:'paco',o:{wall:'#e8f2ee',col:'#f6efdc',floor:'#c8b89a'}},
+  {k:'cast',add:[F(320,TETIS,1.1,-1,'te')]},
+  {k:'card',c:[['O BANQUETE','Ali, em cadeiras ricas, cristalinas,\nSe assentam dous e dous, amante e dama;\nNoutras, à cabeceira, d’ouro finas,\nEstá co a bela Deusa o claro Gama.'],
+    ['A NINFA CANTA','Cantava a bela Ninfa, e cos acentos,\nQue pelos altos paços vão soando,\nEm consonância igual, os instumentos\nSuaves vêm a um tempo conformando.\nCanta os Barões que da Índia hão-de vir: Duarte Pacheco, que defenderá Cochim; os Almeidas, pai e filho; Albuquerque, que tomará Goa e Malaca; e os outros Governadores.']]},
+  {k:'set',id:'te',p:{follow:70}},
+  {k:'bg',v:'ilha',o:{}},
+  {k:'walk',hint:'Suba com Tétis ao cume do monte',to:[[700,'O CUME DO MONTE']]},
+  {k:'card',c:[['A SAPIÊNCIA SUPREMA','- «Faz-te mercê, barão, a Sapiência\nSuprema de, cos olhos corporais,\nVeres o que não pode a vã ciência\nDos errados e míseros mortais.']]},
+  {k:'bg',v:'maquina',o:{}},
+  {k:'fn',f:st=>{st.hero.x=160;st.byId('te').x=240;st.byId('te').follow=0;}},
+  {k:'hold',secs:6,hint:'Olhe a Máquina do Mundo',on:(st,v)=>{st.hero.o=Object.assign({},GAMA,{look:-.4*v});}},
+  {k:'card',c:[['A MÁQUINA DO MUNDO','«Vês aqui a grande máquina do Mundo,\nEtérea e elemental, que fabricada\nAssi foi do Saber, alto e profundo,\nQue é sem princípio e meta limitada.\nQuem cerca em derredor este rotundo\nGlobo e sua superfícia tão limada,\nÉ Deus: mas o que é Deus, ninguém o entende,\nQue a tanto o engenho humano não se estende.'],
+    ['AS ESFERAS','Tétis mostra-lhe o Empíreo, onde só estão os verdadeiros e gloriosos espíritos; o Primeiro Móbil, que leva os outros consigo; o Firmamento das estrelas; e as esferas dos sete planetas, até à terra, pousada dos humanos.'],
+    ['A TERRA','Mostra-lhe a Europa Cristã, a África e os reinos do Benomotapa, a Arábia, a Pérsia, o Indo e o Ganges, onde pregou São Tomé, Malaca, a China, o Japão, Ceilão, Timor e Banda. E, no Ocidente, a terra de Santa Cruz.']]},
+  {k:'bg',v:'mar',o:{}},
+  {k:'fn',f:st=>{st.hero.kind='ship';st.hero.y=470;st.hero.x=160;st.hero.dir=1;st.cast=[];}},
+  {k:'card',c:[['PODEIS-VOS EMBARCAR','Tétis diz-lhes que podem embarcar, que têm vento e mar tranquilo para a pátria amada. Partem da Ilha alegre, levando as Ninfas consigo, que hão-de ter eternamente em companhia.']]},
+  {k:'walk',hint:'Navegue para o Tejo',to:[[700,'A FOZ DO TEJO']]},
+  {k:'bg',v:'praia',o:{capela:120,furled:true}},
+  {k:'card',c:[['O TEJO','Assi foram cortando o mar sereno,\nCom vento sempre manso e nunca irado,\nAté que houveram vista do terreno\nEm que naceram, sempre desejado.\nEntraram pela foz do Tejo ameno,\nE à sua pátria e Rei temido e amado\nO prémio e glória dão por que mandou,\nE com títulos novos se ilustrou.'],
+    ['NÔ MAIS, MUSA','Nô mais, Musa, nô mais, que a Lira tenho\nDestemperada e a voz enrouquecida,\nE não do canto, mas de ver que venho\nCantar a gente surda e endurecida.\nO Poeta pede ao Rei D. Sebastião que favoreça os seus, os que vão por várias vias pelo mundo, e que tome conselho só dos experimentados.'],
+    ['BRAÇO ÀS ARMAS','Pera servir-vos, braço às armas feito,\nPera cantar-vos, mente às Musas dada;\nSó me falece ser a vós aceito,\nDe quem virtude deve ser prezada.']]}
+]};
+
+GAME.PLAN=["concilio", "mocambique", "mombaca", "ourique", "ines", "aljubarrota", "sonho", "belem", "viagem", "adamastor", "neptuno", "calecute", "bandeiras", "ilha", "maquina"];
+GAME.CH=[["O Consílio dos Deuses", "concilio"], ["Moçambique", "mocambique"], ["Mombaça e Melinde", "mombaca"], ["Ourique", "ourique"], ["Inês de Castro", "ines"], ["Aljubarrota", "aljubarrota"], ["O Sonho de D. Manuel", "sonho"], ["A Partida de Belém", "belem"], ["A Viagem", "viagem"], ["O Adamastor", "adamastor"], ["Os Paços de Neptuno", "neptuno"], ["Calecut", "calecute"], ["As Bandeiras", "bandeiras"], ["A Ilha dos Amores", "ilha"], ["A Máquina do Mundo", "maquina"]];
+GAME.PLACE={concilio:["O MAR DO ORIENTE", "Canto I"],mocambique:["MOÇAMBIQUE", "Canto I"],mombaca:["MOMBAÇA", "Canto II"],ourique:["O CAMPO DE OURIQUE", "Canto III"],ines:["OS CAMPOS DO MONDEGO", "Canto III"],aljubarrota:["ALJUBARROTA", "Canto IV"],sonho:["O PAÇO DO REI", "Canto IV"],belem:["A PRAIA DE BELÉM", "Canto IV"],viagem:["O MAR OCEANO", "Canto V"],adamastor:["O CABO TORMENTÓRIO", "Canto V"],neptuno:["O REINO DE NEPTUNO", "Canto VI"],calecute:["CALECUT", "Canto VII"],bandeiras:["CALECUT", "Canto VIII"],ilha:["A ILHA DOS AMORES", "Canto IX"],maquina:["A MÁQUINA DO MUNDO", "Canto X"]};
+GAME.BEST=[
+  ['Vasco da Gama','O capitão','Capitão da armada que parte de Lisboa para a Índia. Conta a viagem ao Rei de Melinde.',[F(280,GAMA,1)]],
+  ['O Velho do Restelo','Um velho d\'aspeito venerando','Fica nas praias, entre a gente, e meneia três vezes a cabeça. Condena a glória de mandar e a vã cobiça.',[F(280,VELHO,1,-1)]],
+  ['As mães e as esposas','Na praia de Belém','Choram os que partem, que todos julgam já perdidos.',[F(220,MAE,1),F(340,ESPOSA,1,-1)]],
+  ['Os religiosos','A procissão','Mil religiosos acompanham os navegantes, em procissão solene, até aos batéis.',[F(280,FRADE,1)]],
+  ['Fernão Veloso','O aventureiro','Confiado no braço, vai ver a terra com os de lá e volta pelo monte mais depressa do que foi.',[F(280,VELOSO,1)]],
+  ['Adamastor','O Cabo Tormentório','Um dos filhos da Terra, que por amor de Tétis foi convertido no cabo onde acaba a costa de África.',[{t:'adamastor',x:300,y:360,s:.62}]],
+  ['Júpiter','O Padre dos Deuses','Preside ao consílio no Olimpo e promete aos Portugueses o governo do mar do Oriente.',[F(280,JUPITER,1.2)]],
+  ['Baco','O inimigo','Teme perder no Oriente a fama que lá tem, e arma enganos contra os Portugueses, em Moçambique, em Mombaça, nos paços de Neptuno e em Calecut.',[F(280,BACO,1.1)]],
+  ['Vénus','A protetora','Afeiçoada à gente Lusitana, que lhe lembra a sua Romana. Salva a armada em Mombaça, abranda os ventos e prepara a Ilha dos Amores.',[F(280,VENUS,1.1)]],
+  ['Marte','O Deus da guerra','Toma a parte de Vénus no consílio e dá no chão do Céu um golpe com o bastão.',[F(280,MARTE,1.1)]],
+  ['O Rei de Melinde','O amigo','Recebe a armada no seu porto seguro e pede a Gama que lhe conte a história da sua gente.',[F(280,REIMEL,1.1)]],
+  ['Afonso Henriques','O primeiro Rei','Vence os cinco Reis Mouros no campo de Ourique, onde Cristo lhe aparece na Cruz.',[F(280,AFONSO,1.1)]],
+  ['Inês de Castro','Que despois de ser morta foi Rainha','Amada do Príncipe D. Pedro, morta nos campos do Mondego por mandado de Afonso IV.',[F(280,INES,1.1)]],
+  ['Nuno Álvares','O Condestabre','Açoute dos Castelhanos, que defende a terra em Aljubarrota.',[F(280,NUNO,1.1)]],
+  ['Neptuno','O Rei do mar','Recebe Baco nos seus paços de cristal e chama os Deuses do mar a consílio.',[F(280,NEPTUNO,1.15)]],
+  ['Monçaide','O Mouro de Berberia','Fala a língua de Castela e serve de intérprete aos Portugueses em Calecut.',[F(280,MONCAIDE,1.1)]],
+  ['O Samorim','O senhor de Calecut','Recebe a embaixada do Gama, mas os Mouros e os Catuais corrompem-lhe o juízo.',[F(280,SAMORIM,1.15)]],
+  ['Paulo da Gama','O irmão do Capitão','Mostra ao Catual as figuras das bandeiras.',[F(280,PAULO,1.1)]],
+  ['Tétis','A Deusa do mar','Recebe o Gama na Ilha e mostra-lhe a Máquina do Mundo.',[F(280,TETIS,1.1)]]
+];
+GAME.ORDER=GAME.BEST.map(e=>e[0]);
+GAME.about='Luís Vaz de Camões, Os Lusíadas, 1572.';
+GAME.finale=[['FIM','As naus entram pela foz do Tejo, e à pátria e ao Rei dão o prémio e a glória por que mandou.']];
+GAME.finaleBg=t=>{mapa(t,{path:1});};
+/* título: a carta de marear, a nau; clique na nau para começar */
+GAME.titleBox=[260,360,500,570];
+GAME.titleDraw=(t,hov)=>{mapa(t,{});nau(380,560,1.0,1,t,{});
+  if(hov){g.save();g.strokeStyle=PL.redD;g.lineWidth=1.6;g.setLineDash([3,6]);g.beginPath();g.ellipse(380,470,130,110,0,0,7);g.stroke();g.restore();plate('COMEÇAR A VIAGEM',380,340,15);}
+  g.fillStyle='rgba(246,239,220,.92)';g.fillRect(520,300,380,128);g.strokeStyle=PL.gold;g.lineWidth=3;g.strokeRect(526,306,368,116);g.strokeStyle=PL.red;g.lineWidth=1;g.strokeRect(532,312,356,104);
+  txt('OS LUSÍADAS',710,370,46,PL.redD);g.fillStyle=PL.ink;g.font='italic 18px "EB Garamond",Georgia,serif';g.textAlign='center';g.fillText('Luís Vaz de Camões',710,404);g.textAlign='left';};
+GAME.vignette=key=>{
+  if(!Array.isArray(key)&&scene&&scene.hero&&scene!==title){
+    const r=scene.cast.find(c=>c.t==='rota'),rp=r?rotaPos(r.p||0):null,k=cv.width/W,cw=360,ch=cw*400/560,hx=rp?rp[0]-40:scene.hero.x,cx=cl(hx+40,26+cw/2,934-cw/2),cy=cl(rp?rp[1]:(scene.hero.kind==='ship'?330:FLOOR-ch*.62),26+ch/2,574-ch/2);
+    g.drawImage(cv,(cx-cw/2)*k,(cy-ch/2)*k,cw*k,ch*k,0,0,560,400);g.strokeStyle=PL.gold;g.lineWidth=6;g.strokeRect(3,3,554,394);return;}
+  g.fillStyle='#efe2c0';g.fillRect(0,0,560,400);g.fillStyle=PL.sea;g.fillRect(0,250,560,150);
+  g.strokeStyle=PL.foam;g.lineWidth=1.4;for(let r=0;r<6;r++)for(let x=(r%2)*24;x<560;x+=48){const y=266+r*22;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-5,x+12,y);g.stroke();}
+  const fig1=(Array.isArray(key)?key:[]).some(c=>c.t==='fig');
+  if(fig1){g.fillStyle=PL.sand;g.fillRect(0,330,560,70);g.strokeStyle=PL.ink;g.lineWidth=1.2;g.beginPath();g.moveTo(0,330);g.lineTo(560,330);g.stroke();}
+  (Array.isArray(key)?key:[]).forEach(c=>{const cc=Object.assign({},c);delete cc.follow;if(cc.t==='fig')cc.s=(cc.s||1)*2.1;drawItem(cc,time,cc.y||372);});
+  g.strokeStyle=PL.gold;g.lineWidth=6;g.strokeRect(3,3,554,394);};
+
+const SET=(()=>{const d={vol:.7,music:true,shake:true,type:true,big:false};try{return Object.assign(d,JSON.parse(localStorage.getItem(GAME.key+'_set')));}catch(e){return d;}})();
+let SEEN=new Set();try{SEEN=new Set(JSON.parse(localStorage.getItem(GAME.key+'_seen'))||[]);}catch(e){}
+function seenHas(k){return SEEN.has(k);}
+function seenAdd(k){if(!SEEN.has(k)){SEEN.add(k);try{localStorage.setItem(GAME.key+'_seen',JSON.stringify([...SEEN]));}catch(e){}}}
+let MECH=new Set();try{MECH=new Set(JSON.parse(localStorage.getItem(GAME.key+'_mech'))||[]);}catch(e){}
+function firstTime(k){if(MECH.has(k))return false;MECH.add(k);try{localStorage.setItem(GAME.key+'_mech',JSON.stringify([...MECH]));}catch(e){}return true;}
+function saveSet(){try{localStorage.setItem(GAME.key+'_set',JSON.stringify(SET));}catch(e){}}
+let AC=null,MASTER=null,MUS=null,fadeA=0,trauma=0,stopT=0,banT=0;
+const SCALE=[146.83,164.81,174.61,196,220,233.08,261.63,293.66,329.63];/* D phrygian-leaning, for a lyre-like line */
+function audioInit(){
+  if(AC||!(window.AudioContext||window.webkitAudioContext))return;
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    MASTER=AC.createGain();MASTER.gain.value=SET.vol;MASTER.connect(AC.destination);
+    /* sea: looped noise through a low-pass, swelling slowly */
+    const len=AC.sampleRate*4,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let l=0;
+    for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.06;d[i]=l*6;}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;
+    const sg=AC.createGain();sg.gain.value=.16;
+    const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.11;lg.gain.value=.07;lfo.connect(lg);lg.connect(sg.gain);lfo.start();
+    src.connect(lp);lp.connect(sg);sg.connect(MASTER);src.start();
+    MUS=AC.createGain();MUS.gain.value=SET.music?1:0;MUS.connect(MASTER);
+    /* drone */
+    [73.42,110].forEach(f=>{const o=AC.createOscillator(),g2=AC.createGain();o.type='sine';o.frequency.value=f;g2.gain.value=.025;o.connect(g2);g2.connect(MUS);o.start();});
+    let step=3;setInterval(()=>{
+      if(!AC||AC.state!=='running'||!SET.music||document.hidden)return;
+      step=Math.max(0,Math.min(SCALE.length-1,step+Math.round((Math.random()-.5)*4)));
+      if(Math.random()<.78)pluck(SCALE[step],.09,MUS,1.8);
+    },1700);
+  }catch(e){AC=null;}
+}
+function applyVol(){if(MASTER)MASTER.gain.value=SET.vol;if(MUS)MUS.gain.value=SET.music?1:0;}
+function pluck(f,v,dest,dur){
+  if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g2=AC.createGain(),lp=AC.createBiquadFilter();
+  o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;lp.type='lowpass';lp.frequency.setValueAtTime(2400,t);lp.frequency.exponentialRampToValueAtTime(500,t+(dur||.5));
+  g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(v,t+.008);g2.gain.exponentialRampToValueAtTime(.0004,t+(dur||.5));
+  o.connect(lp);o2.connect(lp);lp.connect(g2);g2.connect(dest||MASTER);o.start(t);o2.start(t);o.stop(t+(dur||.5)+.05);o2.stop(t+(dur||.5)+.05);
+}
+function noiseBurst(dur,f0,f1,v){
+  if(!AC)return;const t=AC.currentTime,n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g2=AC.createGain();g2.gain.value=v;s.connect(bp);bp.connect(g2);g2.connect(MASTER);s.start(t);
+}
+function sfx(n){
+  if(!AC||AC.state!=='running'||!SET.vol)return;
+  if(n==='ui')pluck(392,.12,MASTER,.35);
+  else if(n==='tick')pluck(330+Math.random()*60,.06,MASTER,.18);
+  else if(n==='good'){pluck(440,.12,MASTER,.4);setTimeout(()=>pluck(660,.1,MASTER,.5),90);}
+  else if(n==='bad'){pluck(110,.2,MASTER,.3);}
+  else if(n==='shoot')noiseBurst(.18,3000,800,.12);
+  else if(n==='hit'){noiseBurst(.22,900,200,.25);pluck(130,.2,MASTER,.3);}
+  else if(n==='hurt'){noiseBurst(.3,500,90,.35);pluck(82,.25,MASTER,.4);}
+  else if(n==='done'){[294,392,523].forEach((f,i)=>setTimeout(()=>pluck(f,.12,MASTER,.7),i*110));}
+}
+/* sound is switched off for now: audioInit is never called */
+
+/* ---- game feel ---- */
+function shake(t,a){if(SET.shake)trauma=Math.min(1,trauma+(a<5?.2:.4));}
+function hitstop(s){if(SET.shake)stopT=Math.max(stopT,s);}
+const banEl=document.getElementById('ban');
+function banner(t,s){banEl.innerHTML='<b></b><i></i><u></u>';banEl.firstChild.textContent=tr(t);banEl.children[1].textContent=tr(s||'');banEl.style.transition='none';banEl.style.opacity=0;
+  requestAnimationFrame(()=>{banEl.style.transition='opacity .9s';banEl.style.opacity=1;});const h2=document.getElementById('h2');h2.style.opacity=0;clearTimeout(banT);banT=setTimeout(()=>{banEl.style.opacity=0;h2.style.opacity=1;},4200);}
+
+/* ---- chapters, menus, flow ---- */
+const PLACE=GAME.PLACE;
+Object.keys(EP).forEach(k=>{EP[k].id=k;if(PLACE[k]&&!EP[k].book)EP[k].book=PLACE[k][0];});
+const PLAN=GAME.PLAN,CHS=GAME.CH;
+/* each stage knows its chapter, so progress unlocks chapters as they are reached */
+CHS.forEach((c,i)=>{const a=PLAN.indexOf(c[1]),b=i+1<CHS.length?PLAN.indexOf(CHS[i+1][1]):PLAN.length;if(a<0)throw new Error('chapter start missing '+c[1]);for(let j=a;j<b;j++){const id=PLAN[j];if(EP[id])EP[id].ch=i+1;else if(GAME.SCENES[id])GAME.SCENES[id].ch=i+1;}});
+function inPlay(){return !!scene&&scene!==title&&scene!==finale;}
+function hintUpdate(){}
+function backBtn(back){const ab=document.createElement('button');ab.className='arw';ab.textContent='←';ab.title=tr('Back');ab.onclick=()=>{boxEl.style.display='none';document.getElementById('veil').style.display='none';paused=false;if(back)back();};const h=boxEl.querySelector('h3');h.classList.add('hd');h.appendChild(ab);}
+function chaptersMenu(back){
+  const mx=S.maxBook||1,items=[];
+  CHS.forEach((c,i)=>items.push([c[0],i+1<=mx?()=>{reset();jumpBook(i+1);}:null,i+1>mx]));
+  say(tr('CHAPTERS'),'',items,'list');backBtn(back);
+}
+function logMenu(back,i){
+  if(!LOG.length){say(tr('STORY SO FAR'),tr('Nothing has been told yet.'),[[tr('Back'),back]],'none');return;}
+  i=i===undefined?LOG.length-1:i;const e=LOG[i];
+  say(e[0],e[1],[[tr('Earlier'),()=>logMenu(back,Math.max(0,i-1))],[tr('Later'),()=>logMenu(back,Math.min(LOG.length-1,i+1))],[tr('Back'),back]],'none');
+}
+function creditsMenu(back){say(tr('ABOUT'),GAME.about,[[tr('Back'),back]],'none');}
+function openPause(){
+  paused=true;
+  say(tr('PAUSED'),'',[[tr('Resume'),()=>{}],[tr('Chapters'),()=>chaptersMenu(openPause)],[tr('Story so far'),()=>logMenu(openPause)],[tr('Characters'),()=>charactersMenu(openPause)],[tr('Title'),()=>go(title)]],'menu');
+  boxEl.dataset.pause='1';
+}
+const CAST=GAME.ORDER.map(n=>{for(const e of GAME.BEST)if(e[0]===n)return e;throw new Error('missing character '+n);});
+function charactersMenu(back,start){
+  paused=true;TY=null;delete boxEl.dataset.pause;boxEl.innerHTML='';boxEl.className='chars';boxEl.style.zoom=1;
+  const veil=document.getElementById('veil');veil.style.display='block';
+  const wrap=document.createElement('div');wrap.className='cw';
+  const list=document.createElement('div');list.className='cl';
+  const side=document.createElement('div');side.className='cs';
+  const art=document.createElement('canvas');art.className='art';
+  const h=document.createElement('h3'),role=document.createElement('em'),p=document.createElement('p');
+  side.append(art,h,role,p);
+  const btns=CAST.map((e,i)=>{
+    const b=document.createElement('button');b.textContent=e[0];
+    const show=()=>{btns.forEach(x=>x.classList.remove('on'));b.classList.add('on');h.textContent=e[0].toUpperCase();role.textContent=e[1];p.textContent=e[2];
+      vignette(art,e[3].map(c=>Object.assign({},c)));b.scrollIntoView({block:'nearest'});};
+    b.onfocus=show;b.onclick=show;list.append(b);return b;});
+  const close=document.createElement('button');close.className='close';close.textContent=tr('Close');
+  close.onclick=()=>{boxEl.style.display='none';boxEl.className='';veil.style.display='none';paused=false;if(back)back();};
+  wrap.append(list,side);boxEl.append(wrap,close);boxEl.style.display='block';
+  btns[start||0].focus();
+}
+let wipeP=0;
+function saveP(){try{localStorage.setItem(GAME.key+'_p',JSON.stringify({maxBook:S.maxBook||1}));}catch(e){}}
+function loadP(){try{const v=JSON.parse(localStorage.getItem(GAME.key+'_p'));if(v&&v.maxBook)S.maxBook=Math.min(v.maxBook,CHS.length);}catch(e){}}
+function startAt(i){S.idx=i;const id=PLAN[i];if(GAME.SCENES[id])go(GAME.SCENES[id]);else go(mkStage(EP[id]));}
+function nextPlan(){if(S.idx+1>=PLAN.length){go(finale);return;}startAt(S.idx+1);}
+function jumpBook(n){startAt(PLAN.indexOf(CHS[n-1][1]));}
+const finale={
+  enter(){S.book='';hudUpdate();story(GAME.finale,()=>{go(title);});},
+  update(){},draw(){GAME.finaleBg(time);}
+};
+const title={
+  enter(){
+    S.book='';hudUpdate();banEl.style.opacity=0;this.t0=time;
+    const tm=document.getElementById('tm');tm.innerHTML='';tm.style.display='flex';
+    const add=(l,f)=>{const b=document.createElement('button');b.textContent=tr(l);b.onclick=f;tm.append(b);};
+    if((S.maxBook||1)>1)add('Continue',()=>{reset();jumpBook(S.maxBook);});add('Chapters',()=>chaptersMenu(null));
+    add('Characters',()=>charactersMenu(null));add('About',()=>creditsMenu(null));
+  },
+  hover(){const b=GAME.titleBox;return ptr.x>b[0]&&ptr.x<b[2]&&ptr.y>b[1]&&ptr.y<b[3];},
+  begin(){reset();LOG.length=0;startAt(0);},
+  click(x,y){const b=GAME.titleBox;if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])this.begin();},
+  key(k){if(k==='enter'||k===' ')this.begin();},
+  update(){},
+  draw(){const hov=this.hover();cv.style.cursor=hov?'pointer':'default';GAME.titleDraw(time,hov);}
+};
+fit();reset();loadP();go(title);requestAnimationFrame(loop);
+function go(s){scene=s;fadeA=1;wipeP=1;cv.style.cursor='default';document.getElementById('tm').style.display='none';if(s.enter)s.enter();hintUpdate();}
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;time+=dt;
+  if(stopT>0)stopT-=dt;
+  HINT=null;try{if(scene){if(!paused&&stopT<=0&&scene.update)scene.update(dt);scene.draw();}}catch(e){console.error(e);}
+  let sx=0,sy=0;if(trauma>0){trauma=Math.max(0,trauma-1.2*dt);const m=trauma*trauma;sx=m*12*Math.sin(time*53+1.3);sy=m*8*Math.sin(time*41+.4);}
+  g.drawImage(frameCv,sx,sy,W,H);
+  drawHint();
+  if(fadeA>0){fadeA=Math.max(0,fadeA-dt*1.8);}
+  if(wipeP>0){wipeP=Math.max(0,wipeP-dt*1.5);g.fillStyle=GAME.wipe;const N=16,sw=W/N;for(let i=0;i<N;i++){const k=cl(wipeP*1.7-(i%2?.35:0)-i/N*.35,0,1),e=k*k*(3-2*k);g.fillRect(i*sw,i%2?0:H*(1-e),sw+1,H*e);}}
+  if(toastT>0){toastT-=dt;plate(toastMsg,W/2,506,14);}
+}
+
+})();
+</script>
+</body>
+</html>
